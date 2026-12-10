@@ -465,3 +465,7 @@ body.ps .ps-codigo th, body.ps .ps-codigo td { background: transparent; text-ali
 body.ps .ps-codigo th { color: var(--ps-muted); }
 body.ps .ps-codigo td { color: var(--ps-text); }
 body.ps .ps-codigo tr:hover td, body.ps .ps-codigo tr:nth-child(even) td { background: transparent; }
+
+/* Enlace al repositorio en la barra superior */
+body.ps .ps-nav a.ps-github { white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; border: 1px solid rgba(255,255,255,.25); }
+body.ps .ps-nav a.ps-github svg { flex: none; }
