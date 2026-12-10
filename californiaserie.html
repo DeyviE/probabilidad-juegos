@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Pronóstico de Demanda Eléctrica en California</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="styleform.css">
+    <script src="assets/estadistica.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .matriz-container {
+            margin-top: 20px;
+            font-family: monospace;
+            white-space: pre;
+            background: #f9f9f9;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .matriz-title {
+            font-weight: bold;
+            margin-top: 10px;
+            color: #333;
+        }
+
+        .matriz-content {
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        #resultado,
+        #formula {
+            font-size: 20px;
+        }
+
+        .pagina-ayuda {
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+
+        .img-fondo {
+            background-size: cover;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: #333;
+            padding: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            padding: 10px;
+            text-decoration: none;
+        }
+
+        .titulo {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        #file-input {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        .control-group {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 8px;
+        }
+
+        .control-group label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        #loading {
+            display: none;
+            margin: 10px;
+            padding: 10px;
+            background: #ffffe0;
+            border: 1px solid #ffd700;
+            border-radius: 4px;
+        }
+
+        .data-info {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ddd;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header">
+                <h1>Sistema de Pronóstico Energético</h1>
+            </header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+                <a href="seriestiempo.html">Pronóstico de series en el tiempo</a>
+            </nav>
+            <nav>
+                <a href="mexicoserie.html">México</a>
+                <a href="texasserie.html">Texas</a>
+                <a href="californiaserie.html">California</a>
+            </nav>
+
+            <main class="contenedor">
+                <h1 class="titulo">Pronóstico de Demanda Eléctrica en California</h1>
+
+                <div class="control-group">
+                    <h2>Obtener datos históricos</h2>
+                    <label for="monthSelect">Mes y año:</label>
+                    <input type="month" id="monthSelect" min="2020-01" max="">
+                    <button onclick="obtenerDatosRealistas()">Obtener datos</button>
+                    <div id="loading">Recopilando datos...</div>
+                    <div id="dataInfo" class="data-info"></div>
+                </div>
+
+                <div class="control-group">
+                    <h2>Pronóstico personalizado</h2>
+                    <label for="forecastDate">Fecha y hora para pronóstico:</label>
+                    <input type="datetime-local" id="forecastDate">
+                    <button onclick="calcularPronosticoPersonalizado()">Calcular pronóstico</button>
+                </div>
+
+                <table id="dataTable" border="1">
+                    <thead>
+                        <tr>
+                            <th>Tiempo</th>
+                            <th>Demanda (MW)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <div id="chart" style="width: 100%; height: 500px; margin-top: 20px;"></div>
+                <div id="matrices" class="matriz-container"></div>
+                <div id="forecastResult"
+                    style="margin-top: 20px; padding: 15px; background: #e6f7ff; border-radius: 8px;"></div>
+                <div id="evaluationMetrics" class="evaluation-metrics" style="display: none;">
+                </div>
+
+                <script>
+                    // Configuración inicial
+                    let datosTiempo = [];
+                    let datosDemanda = [];
+
+                    // Inicializar el máximo del selector de fecha
+                    document.getElementById('monthSelect').max = new Date().toISOString().slice(0, 7);
+                    document.getElementById('forecastDate').min = new Date().toISOString().slice(0, 16);
+
+                    // Función mejorada para generar datos realistas para California (CAISO)
+                    async function generarDatosCaliforniaRealistas(monthYear) {
+                        return new Promise(resolve => {
+                            setTimeout(() => {
+                                const [year, month] = monthYear.split('-');
+                                const daysInMonth = new Date(year, month, 0).getDate();
+                                const data = [];
+
+                                // Patrón horario típico de demanda en California (basado en datos CAISO)
+                                const patronHorario = [
+                                    0.75, 0.72, 0.70, 0.68, 0.70,  // 0-4h (noche/madrugada)
+                                    0.75, 0.85, 1.00, 1.10, 1.15,   // 5-9h (mañana)
+                                    1.20, 1.25, 1.30, 1.28, 1.25,    // 10-14h (medio día)
+                                    1.22, 1.25, 1.30, 1.25, 1.15,    // 15-19h (tarde)
+                                    1.05, 0.95, 0.85, 0.78           // 20-23h (noche)
+                                ];
+
+                                // Factores estacionales mensuales para California
+                                const factoresMensuales = {
+                                    '01': 1.00, '02': 0.98, '03': 0.95, '04': 0.92,
+                                    '05': 0.90, '06': 0.95, '07': 1.10, '08': 1.15,
+                                    '09': 1.05, '10': 0.98, '11': 0.95, '12': 0.98
+                                };
+
+                                // Demanda base promedio en California (MW) - basado en datos CAISO
+                                const demandaBase = 30000;
+
+                                const factorMes = factoresMensuales[month] || 1.0;
+
+                                for (let day = 1; day <= daysInMonth; day++) {
+                                    const dateStr = `${year}-${month.padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+                                    const date = new Date(year, month - 1, day);
+                                    const dayOfWeek = date.getDay();
+
+                                    // Variación por día de la semana (laboral vs fin de semana)
+                                    const factorDiaSemana = (dayOfWeek >= 1 && dayOfWeek <= 5) ? 1.05 : 0.85;
+
+                                    // Variación aleatoria diaria (±4%)
+                                    const variacionDiaria = 1 + (Math.random() - 0.5) * 0.04;
+
+                                    // Efecto de temperatura (California tiene patrones diferentes)
+                                    let factorTemperatura = 1.0;
+                                    if (month === '07' || month === '08' || month === '09') {
+                                        // Verano en California - demanda por aire acondicionado
+                                        factorTemperatura = 1 + (Math.random() * 0.20); // Hasta 20% más
+                                    } else if (month === '12' || month === '01') {
+                                        // Invierno - menos severo pero con picos en la mañana
+                                        factorTemperatura = 1 + (Math.random() * 0.10); // Hasta 10% más
+                                    }
+
+                                    // Efecto Duck Curve (mayor generación solar durante el día)
+                                    let factorDuckCurve = 1.0;
+                                    const hora = date.getHours();
+                                    if (hora >= 10 && hora <= 16) {
+                                        factorDuckCurve = 0.85 + (Math.random() * 0.10); // Reducción del 5-15%
+                                    }
+
+                                    for (let hour = 0; hour < 24; hour++) {
+                                        // Obtener índice del patrón horario
+                                        const horaIndex = Math.min(Math.floor(hour), patronHorario.length - 1);
+
+                                        // Calcular demanda base con todos los factores
+                                        let demanda = demandaBase *
+                                            patronHorario[horaIndex] *
+                                            factorMes *
+                                            factorDiaSemana *
+                                            variacionDiaria *
+                                            factorTemperatura *
+                                            factorDuckCurve;
+
+                                        // Añadir ruido aleatorio (±3%)
+                                        demanda *= 1 + (Math.random() - 0.5) * 0.03;
+
+                                        // Redondear a múltiplo de 10
+                                        demanda = Math.round(demanda / 10) * 10;
+
+                                        data.push({
+                                            timestamp: `${dateStr} ${hour.toString().padStart(2, '0')}:00:00`,
+                                            demand: demanda
+                                        });
+                                    }
+                                }
+
+                                resolve(data);
+                            }, 500);
+                        });
+                    }
+
+                    // Función para generar datos de ejemplo (simplificados)
+                    function generarDatosEjemplo(monthYear) {
+                        const [year, month] = monthYear.split('-');
+                        const data = [];
+
+                        for (let day = 1; day <= 5; day++) {
+                            for (let hour = 0; hour < 24; hour += 3) {
+                                const demand = 25000 + Math.sin(hour / 24 * Math.PI * 2) * 12000 + Math.random() * 2500;
+                                data.push({
+                                    timestamp: `${year}-${month.padStart(2, '0')}-${day.toString().padStart(2, '0')} ${hour.toString().padStart(2, '0')}:00:00`,
+                                    demand: Math.round(demand)
+                                });
+                            }
+                        }
+                        return data;
+                    }
+
+                    // Función para obtener datos realistas
+                    async function obtenerDatosRealistas() {
+                        const monthYear = document.getElementById('monthSelect').value;
+                        if (!monthYear) {
+                            alert("Por favor selecciona un mes y año");
+                            return;
+                        }
+
+                        document.getElementById('loading').style.display = 'block';
+                        document.getElementById('dataInfo').textContent = '';
+
+                        try {
+                            // Generar datos con el patrón de California
+                            const datosSimulados = await generarDatosCaliforniaRealistas(monthYear);
+
+                            // Procesar los datos
+                            procesarDatosCAISO(datosSimulados);
+
+                            // Mostrar información sobre los datos
+                            const demandaMin = Math.min(...datosSimulados.map(d => d.demand));
+                            const demandaMax = Math.max(...datosSimulados.map(d => d.demand));
+                            const demandaProm = Math.round(datosSimulados.reduce((a, b) => a + b.demand, 0) / datosSimulados.length);
+
+                            document.getElementById('dataInfo').innerHTML = `
+                                Datos generados para <strong>${monthYear}</strong> | 
+                                Mínimo: <strong>${demandaMin.toLocaleString()} MW</strong> | 
+                                Máximo: <strong>${demandaMax.toLocaleString()} MW</strong> |
+                                Promedio: <strong>${demandaProm.toLocaleString()} MW</strong> |
+                                Patrón típico de demanda en California (CAISO) incluyendo Duck Curve
+                            `;
+                        } catch (error) {
+                            console.error("Error:", error);
+                            alert("Error al generar datos. Usando datos de ejemplo.");
+                            const exampleData = generarDatosEjemplo(monthYear);
+                            procesarDatosCAISO(exampleData);
+                        } finally {
+                            document.getElementById('loading').style.display = 'none';
+                        }
+                    }
+
+                    // Procesar datos y cargarlos en la tabla
+                    function procesarDatosCAISO(data) {
+                        datosTiempo = [];
+                        datosDemanda = [];
+                        let tbody = document.querySelector('#dataTable tbody');
+                        tbody.innerHTML = '';
+
+                        data.forEach(item => {
+                            datosTiempo.push(item.timestamp);
+                            datosDemanda.push(item.demand);
+
+                            let tr = `<tr><td>${item.timestamp}</td><td>${item.demand.toLocaleString()}</td></tr>`;
+                            tbody.innerHTML += tr;
+                        });
+
+                        if (datosTiempo.length > 0) {
+                            graficarResultados(datosDemanda, datosTiempo, []);
+                        }
+                    }
+
+                    // Función para calcular pronóstico para una fecha específica
+                    function calcularPronosticoPersonalizado() {
+                        const forecastDateTime = document.getElementById('forecastDate').value;
+                        if (!forecastDateTime) {
+                            alert("Por favor selecciona una fecha y hora para el pronóstico");
+                            return;
+                        }
+
+                        if (datosDemanda.length < 24) {
+                            alert("Se necesitan al menos 24 puntos de datos (1 día completo) para hacer el pronóstico");
+                            return;
+                        }
+
+                        const now = new Date();
+                        const forecastDate = new Date(forecastDateTime);
+                        const diffHours = Math.round((forecastDate - now) / (1000 * 60 * 60));
+
+                        if (diffHours <= 0) {
+                            alert("La fecha de pronóstico debe ser en el futuro");
+                            return;
+                        }
+
+                        const pronostico = calcularModeloPronostico(datosDemanda, diffHours);
+
+                        const forecastResult = document.getElementById('forecastResult');
+                        forecastResult.innerHTML = `
+        <h3>Resultado del Pronóstico</h3>
+        <p>Fecha solicitada: ${forecastDate.toLocaleString()}</p>
+        <p>Horas en el futuro: ${diffHours}</p>
+        <p>Demanda pronosticada: <strong>${Math.round(pronostico[pronostico.length - 1]).toLocaleString()} MW</strong></p>
+    `;
+
+                        const nuevosTiempos = [];
+                        for (let i = 1; i <= diffHours; i++) {
+                            const fechaPronostico = new Date(now.getTime() + i * 60 * 60 * 1000);
+                            nuevosTiempos.push(fechaPronostico.toLocaleString());
+                        }
+
+                        graficarResultados(datosDemanda.concat(pronostico), datosTiempo.concat(nuevosTiempos), diffHours);
+
+                        // Mostrar flecha y desplazarse después de un breve retraso
+                        setTimeout(() => {
+                            const flecha = document.getElementById('flechaAbajo');
+                            flecha.classList.add('mostrar');
+
+                            // Configurar el clic de la flecha
+                            flecha.addEventListener('click', () => {
+                                document.getElementById('chart').scrollIntoView({
+                                    behavior: 'smooth'
+                                });
+                            });
+
+                            // Desplazamiento automático a la gráfica
+                            document.getElementById('chart').scrollIntoView({
+                                behavior: 'smooth'
+                            });
+                        }, 500);
+
+                        // Evaluar calidad del pronóstico
+                        if (datosDemanda.length > diffHours) {
+                            const datosValidacion = datosDemanda.slice(-diffHours);
+                            evaluarCalidadPronostico(datosValidacion, pronostico);
+                        }
+                    }
+
+                    // Función principal para calcular pronóstico (MEJORADA)
+                    function calcularPronostico() {
+                        let pasos = parseInt(document.getElementById('stepsInput').value);
+                        if (datosDemanda.length < 24) {
+                            alert("Se necesitan al menos 24 puntos de datos (1 día completo) para hacer un pronóstico preciso.");
+                            return;
+                        }
+
+                        const pronostico = calcularModeloPronostico(datosDemanda, pasos);
+
+                        const nuevosTiempos = [];
+                        const now = new Date();
+                        for (let i = 1; i <= pasos; i++) {
+                            const fechaPronostico = new Date(now.getTime() + i * 60 * 60 * 1000);
+                            nuevosTiempos.push(fechaPronostico.toLocaleString());
+                        }
+
+                        graficarResultados(datosDemanda.concat(pronostico), datosTiempo.concat(nuevosTiempos), pasos);
+
+                        // Evaluar calidad del pronóstico (usando los últimos datos conocidos para validación)
+                        if (datosDemanda.length > pasos) {
+                            const datosValidacion = datosDemanda.slice(-pasos);
+                            evaluarCalidadPronostico(datosValidacion, pronostico);
+                        }
+                    }
+
+                    // Función que implementa un modelo de pronóstico mejorado (ARIMA-like)
+                    function calcularModeloPronostico(data, steps) {
+                        const ordenAR = 24; // Usar 24 puntos (horas) para capturar patrones diarios
+                        if (data.length < ordenAR) {
+                            alert(`Se necesitan al menos ${ordenAR} puntos para este modelo`);
+                            return [];
+                        }
+
+                        // 1. Calcular estadísticas clave
+                        const mediaHistorica = Estadistica.media(data);
+                        const desviacionStd = Estadistica.desviacionEstandar(data, { muestral: true });
+                        const maxHistorico = Estadistica.maximo(data);
+                        const minHistorico = Estadistica.minimo(data);
+
+                        // 2. Calcular componentes
+                        const tendencia = calcularTendencia(data);
+                        const estacionalidad = calcularEstacionalidadDiaria(data);
+
+                        // 3. Preparar datos para regresión
+                        let X = [], Y = [];
+                        for (let i = ordenAR; i < data.length; i++) {
+                            // Incluir valores anteriores, tendencia y componente estacional
+                            let features = data.slice(i - ordenAR, i);
+                            features.push(tendencia[i]);
+                            features.push(estacionalidad[i % 24]);
+                            X.push(features);
+                            Y.push([data[i]]);
+                        }
+
+                        const coeficientes = calcularCoeficientesAR(X, Y);
+
+                        let pronostico = [];
+                        let ultimosValores = data.slice(-ordenAR);
+                        let ultimaTendencia = tendencia[tendencia.length - 1];
+
+                        for (let i = 0; i < steps; i++) {
+                            // Componente autoregresivo (usando las últimas 24 horas)
+                            let prediccion = 0;
+                            for (let j = 0; j < ordenAR; j++) {
+                                prediccion += coeficientes[j] * ultimosValores[ultimosValores.length - 1 - j];
+                            }
+
+                            // Componente de tendencia (limitado)
+                            const factorTendencia = coeficientes[ordenAR] * (ultimaTendencia + i * 0.1);
+                            prediccion += Math.min(factorTendencia, desviacionStd * 0.5); // Limitar la influencia de la tendencia
+
+                            // Componente estacional (fuerte)
+                            const horaActual = (data.length + i) % 24;
+                            const factorEstacional = coeficientes[ordenAR + 1] * estacionalidad[horaActual];
+                            prediccion += factorEstacional * 1.2; // Reforzar el patrón estacional
+
+                            // Mean Reversion: acercar la predicción hacia la media histórica
+                            const distanciaMedia = mediaHistorica - prediccion;
+                            prediccion += distanciaMedia * 0.1; // Factor suave de mean reversion
+
+                            // Asegurar que esté dentro de rangos históricos razonables
+                            prediccion = Math.max(minHistorico * 0.9, Math.min(maxHistorico * 1.1, prediccion));
+
+                            // Redondear a múltiplo de 10 (como los datos reales)
+                            prediccion = Math.round(prediccion / 10) * 10;
+
+                            pronostico.push(prediccion);
+
+                            // Actualizar valores para siguiente paso
+                            ultimosValores.shift();
+                            ultimosValores.push(prediccion);
+                        }
+
+                        // Aplicar suavizado al pronóstico
+                        if (pronostico.length > 1) {
+                            for (let i = 1; i < pronostico.length; i++) {
+                                // Suavizado exponencial (alpha = 0.3)
+                                pronostico[i] = 0.7 * pronostico[i] + 0.3 * pronostico[i - 1];
+                            }
+                        }
+
+                        return pronostico;
+                    }
+
+                    // Función mejorada para calcular estacionalidad diaria
+                    function calcularEstacionalidadDiaria(data) {
+                        // Agrupar por hora del día
+                        const horas = Array(24).fill().map(() => []);
+
+                        for (let i = 0; i < data.length; i++) {
+                            const hora = i % 24;
+                            horas[hora].push(data[i]);
+                        }
+
+                        // Calcular percentiles para cada hora
+                        const estacionalidad = horas.map(horaData => {
+                            if (horaData.length === 0) return 0;
+
+                            // Ordenar datos para percentiles
+                            horaData.sort((a, b) => a - b);
+
+                            // Usar percentil 50 (mediana) para evitar outliers
+                            const mediana = horaData[Math.floor(horaData.length / 2)];
+
+                            // Calcular desviación respecto a la media general
+                            const mediaGeneral = Estadistica.media(data);
+                            return mediana - mediaGeneral;
+                        });
+
+                        return estacionalidad;
+                    }
+
+                    // Función para calcular la tendencia lineal
+                    function calcularTendencia(data) {
+                        // Recta de tendencia por mínimos cuadrados (librería propia)
+                        const reg = Estadistica.regresionLineal(data.map((_, i) => i), data);
+                        return data.map((_, i) => reg.intercepto + reg.pendiente * i);
+                    }
+
+                    // Función para calcular coeficientes AR
+                    function calcularCoeficientesAR(X, Y) {
+                        // Ecuaciones normales (XᵀX)b = Xᵀy resueltas con la librería propia
+                        return Estadistica.minimosCuadrados(X, Y.map(fila => fila[0]));
+                    }
+
+                    // Función mejorada para graficar resultados
+                    function graficarResultados(data, tiempos, pasos) {
+                        let chartDom = document.getElementById('chart');
+                        let myChart = echarts.init(chartDom);
+
+                        let corte = datosDemanda ? datosDemanda.length : data.length - pasos;
+                        let option = {
+                            title: {
+                                text: 'Demanda Eléctrica y Pronóstico (California)',
+                                subtext: 'Datos históricos en azul, pronóstico en naranja',
+                                left: 'center'
+                            },
+                            tooltip: {
+                                trigger: 'axis',
+                                formatter: function (params) {
+                                    let date = params[0].axisValue;
+                                    let value = params[0].data;
+                                    let seriesName = params[0].seriesName;
+                                    let marker = params[0].marker;
+                                    return `${date}<br/>${marker} ${seriesName}: ${value.toLocaleString()} MW`;
+                                }
+                            },
+                            legend: {
+                                data: ['Demanda Real', 'Pronóstico'],
+                                bottom: 10
+                            },
+                            xAxis: {
+                                type: 'category',
+                                data: tiempos,
+                                axisLabel: {
+                                    rotate: 45,
+                                    formatter: function (value) {
+                                        if (value.length > 10) {
+                                            return value.split(' ')[0] + '\n' + value.split(' ')[1];
+                                        }
+                                        return value;
+                                    }
+                                }
+                            },
+                            yAxis: {
+                                type: 'value',
+                                name: 'MW',
+                                axisLabel: {
+                                    formatter: function (value) {
+                                        return value.toLocaleString();
+                                    }
+                                }
+                            },
+                            series: [
+                                {
+                                    name: 'Demanda Real',
+                                    type: 'line',
+                                    data: data.slice(0, corte),
+                                    smooth: true,
+                                    lineStyle: {
+                                        color: '#3498db',
+                                        width: 2
+                                    },
+                                    itemStyle: {
+                                        color: '#3498db'
+                                    },
+                                    areaStyle: {
+                                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                            { offset: 0, color: 'rgba(52, 152, 219, 0.5)' },
+                                            { offset: 1, color: 'rgba(52, 152, 219, 0.1)' }
+                                        ])
+                                    }
+                                },
+                                {
+                                    name: 'Pronóstico',
+                                    type: 'line',
+                                    data: [...Array(corte).fill(null), ...data.slice(corte)],
+                                    smooth: true,
+                                    lineStyle: {
+                                        color: '#e67e22',
+                                        width: 3,
+                                        type: 'dashed'
+                                    },
+                                    itemStyle: {
+                                        color: '#e67e22'
+                                    },
+                                    symbol: 'diamond',
+                                    symbolSize: 8
+                                }
+                            ],
+                            dataZoom: [
+                                {
+                                    type: 'inside',
+                                    start: Math.max(0, 100 - (2000 / data.length * 100)),
+                                    end: 100
+                                },
+                                {
+                                    start: Math.max(0, 100 - (2000 / data.length * 100)),
+                                    end: 100
+                                }
+                            ],
+                            toolbox: {
+                                feature: {
+                                    dataZoom: { yAxisIndex: 'none' },
+                                    restore: {},
+                                    saveAsImage: {},
+                                    magicType: { type: ['line', 'bar'] }
+                                },
+                                right: 20
+                            },
+                            grid: {
+                                left: '3%',
+                                right: '4%',
+                                bottom: '15%',
+                                top: '15%',
+                                containLabel: true
+                            }
+                        };
+
+                        myChart.setOption(option);
+
+                        window.addEventListener('resize', function () {
+                            myChart.resize();
+                        });
+                    }
+
+                    // Función para evaluar qué tan bien coincide el pronóstico con los datos históricos
+                    function evaluarCalidadPronostico(real, pronostico) {
+                        if (real.length !== pronostico.length) {
+                            console.error("Los datos reales y de pronóstico deben tener la misma longitud");
+                            return null;
+                        }
+
+                        // Calcular errores
+                        let sumErrorCuad = 0;
+                        let sumErrorAbs = 0;
+                        let sumReal = 0;
+
+                        for (let i = 0; i < real.length; i++) {
+                            const error = pronostico[i] - real[i];
+                            sumErrorCuad += error * error;
+                            sumErrorAbs += Math.abs(error);
+                            sumReal += real[i];
+                        }
+
+                        const mse = sumErrorCuad / real.length; // Error cuadrático medio
+                        const mae = sumErrorAbs / real.length; // Error absoluto medio
+                        const mape = (sumErrorAbs / sumReal) * 100; // Porcentaje de error
+
+                        // Mostrar resultados en la interfaz
+                        document.getElementById('evaluationMetrics').style.display = 'block';
+                        document.getElementById('mseValue').textContent = mse.toFixed(2);
+                        document.getElementById('maeValue').textContent = mae.toFixed(2);
+                        document.getElementById('mapeValue').textContent = mape.toFixed(2) + '%';
+
+                        return { mse, mae, mape };
+                    }
+
+                    // Manejo de archivos
+                    document.getElementById('fileInput')?.addEventListener('change', function (event) {
+                        const file = event.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                const data = new Uint8Array(e.target.result);
+                                const workbook = XLSX.read(data, { type: 'array' });
+                                const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                                const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                                cargarTabla(jsonData);
+                            };
+                            reader.readAsArrayBuffer(file);
+                        }
+                    });
+
+                    function cargarTabla(data) {
+                        let tbody = document.querySelector('#dataTable tbody');
+                        tbody.innerHTML = '';
+                        datosTiempo = [];
+                        datosDemanda = [];
+
+                        data.forEach((row, index) => {
+                            if (index > 0 && row.length >= 2) {
+                                datosTiempo.push(row[0]);
+                                datosDemanda.push(parseFloat(row[1]));
+                                let tr = `<tr><td>${row[0]}</td><td>${parseFloat(row[1]).toLocaleString()}</td></tr>`;
+                                tbody.innerHTML += tr;
+                            }
+                        });
+
+                        if (datosTiempo.length > 0) {
+                            graficarResultados(datosDemanda, datosTiempo, []);
+                        }
+                    }
+                    window.addEventListener('scroll', function () {
+                        const flecha = document.getElementById('flechaAbajo');
+                        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100) {
+                            flecha.classList.remove('mostrar');
+                        } else {
+                            flecha.classList.add('mostrar');
+                        }
+                    });
+                </script>
+            </main>
+        </div>
+    </div>
+    <div class="flecha-desplazamiento" id="flechaAbajo" title="Ir a la gráfica">
+        ↓
+    </div>
+</body>
+
+</html>

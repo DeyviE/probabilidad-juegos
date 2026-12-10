@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajuste de curvas</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <script src="assets/paginas.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Ajuste de curvas por mínimos cuadrados</h1>
+        <p class="ps-lead">Se busca el polinomio y = a₀ + a₁x + … + a<sub>g</sub>x<sup>g</sup> que minimiza la suma de los
+            errores al cuadrado Σ (yᵢ − ŷᵢ)². Los coeficientes salen de las <b>ecuaciones normales</b>
+            (XᵀX)·a = Xᵀy, que se resuelven por eliminación gaussiana. El coeficiente R² indica qué tan bien se ajusta
+            la curva (1 = perfecto).</p>
+
+        <section class="ps-card">
+            <h2>Calculadora</h2>
+            <p>Un par <b>x, y</b> por renglón. Ejemplo: con <i>x</i> dados, se vuelven a tirar solo los que no salieron 6;
+                <i>y</i> es el número esperado de rondas hasta que todos muestran 6. Crece cada vez más despacio, así que una
+                recta no basta.</p>
+            <textarea id="datos" style="min-height:180px"></textarea>
+            <div class="ps-controls" style="margin-top:.6rem">
+                <div class="ps-field">
+                    <label for="grado">Grado del polinomio</label>
+                    <select id="grado">
+                        <option value="1">1 – recta</option>
+                        <option value="2" selected>2 – parábola</option>
+                        <option value="3">3 – cúbica</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </div>
+                <div class="ps-field">
+                    <label for="xNuevo">Predecir y para x =</label>
+                    <input type="number" id="xNuevo" value="7" step="any">
+                </div>
+                <button type="button" data-accion="calcular">Ajustar</button>
+                <button type="button" data-accion="ejemplo" class="ps-btn-secondary">Datos de ejemplo</button>
+            </div>
+            <div class="ps-kpis" id="kpis"></div>
+            <div id="grafica" class="ps-chart" style="height:400px"></div>
+            <h3>Comparación de grados</h3>
+            <div id="tabla"></div>
+        </section>
+    </main>
+
+    <script>
+        const { $, fmt } = Pagina;
+        const EJEMPLO = 'dados,rondas\n1,6.0\n2,8.7\n3,10.6\n4,11.9\n5,13.0\n6,13.9';
+
+        function calcular() {
+            try {
+                const t = Estadistica.parsearTabla($('datos').value);
+                if (t.columnas.length !== 2) throw new Error('se necesitan exactamente 2 columnas (x, y)');
+                const [x, y] = t.columnas;
+                const grado = Number($('grado').value);
+                const a = Estadistica.ajustePolinomial(x, y, grado);
+                const xn = Number($('xNuevo').value);
+                Pagina.kpis('kpis', [
+                    ['Ecuación', a.ecuacion],
+                    ['R²', fmt(a.r2, 6), a.r2 > 0.95 ? 'is-good' : ''],
+                    [`ŷ(${fmt(xn)})`, Number.isFinite(xn) ? fmt(a.predecir(xn)) : '—']
+                ]);
+                const x0 = Math.min(...x, Number.isFinite(xn) ? xn : Infinity), x1 = Math.max(...x, Number.isFinite(xn) ? xn : -Infinity);
+                const curva = Array.from({ length: 101 }, (_, i) => { const v = x0 + (x1 - x0) * i / 100; return [v, a.predecir(v)]; });
+                Pagina.grafica('grafica').setOption({
+                    tooltip: { trigger: 'item' },
+                    legend: { top: 0 },
+                    grid: { left: 60, right: 30, top: 40, bottom: 50 },
+                    xAxis: { type: 'value', name: t.encabezados[0], nameLocation: 'middle', nameGap: 30, scale: true },
+                    yAxis: { type: 'value', name: t.encabezados[1], scale: true },
+                    series: [
+                        { name: 'Datos', type: 'scatter', symbolSize: 11, data: x.map((v, i) => [v, y[i]]), itemStyle: { color: '#3b5bdb' } },
+                        { name: `Ajuste grado ${grado}`, type: 'line', symbol: 'none', smooth: false, data: curva, lineStyle: { width: 3, color: '#f59e0b' } },
+                        { name: 'Predicción', type: 'scatter', symbol: 'diamond', symbolSize: 16, data: Number.isFinite(xn) ? [[xn, a.predecir(xn)]] : [], itemStyle: { color: '#dc2626' } }
+                    ]
+                }, true);
+                const filas = [];
+                for (let g = 1; g <= Math.min(5, x.length - 1); g++) {
+                    const ag = Estadistica.ajustePolinomial(x, y, g);
+                    filas.push([g === grado ? `<b>${g}</b>` : g, ag.ecuacion, fmt(ag.r2, 6)]);
+                }
+                $('tabla').innerHTML = Pagina.tabla(['Grado', 'Ecuación', 'R²'], filas) +
+                    '<p class="ps-note">Subir el grado siempre aumenta R², pero con muchos coeficientes la curva puede pasar por todos los puntos y predecir mal fuera de ellos (sobreajuste).</p>';
+            } catch (e) {
+                Pagina.mostrarError('kpis', e);
+            }
+        }
+        ['grado', 'xNuevo'].forEach(id => $(id).addEventListener('change', calcular));
+        Pagina.iniciar({ entrada: 'datos', ejemplo: EJEMPLO, calcular });
+    </script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+    <style>
+        .mano { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
+        .carta {
+            width: 62px; height: 88px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #cfd4e2;
+            box-shadow: 0 3px 8px rgba(18, 24, 58, .12);
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: .3rem .4rem;
+            font-weight: 800; font-size: 1.05rem; line-height: 1;
+            color: #1f2937;
+        }
+        .carta.roja { color: #dc2626; }
+        .carta .palo { font-size: 1.6rem; align-self: center; }
+        .mano-nombre { font-weight: 700; margin-left: .6rem; color: var(--ps-navy); }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Cartas: probabilidades del póker</h1>
+        <p class="ps-lead">Una baraja inglesa tiene 52 cartas, así que hay C(52, 5) = 2,598,960 manos distintas de 5 cartas,
+            todas igual de probables. La probabilidad de cada jugada es el número de manos que la forman entre ese total.</p>
+
+        <section class="ps-card">
+            <h2>Reparte manos</h2>
+            <div class="ps-controls">
+                <button type="button" data-n="1">Repartir 1 mano</button>
+                <button type="button" data-n="1000">1,000 manos</button>
+                <button type="button" data-n="10000">10,000 manos</button>
+                <button type="button" data-n="100000">100,000 manos</button>
+                <button type="button" id="reiniciar" class="ps-btn-secondary">Reiniciar</button>
+            </div>
+            <div class="mano" id="mano"></div>
+
+            <div class="ps-table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Jugada</th><th class="num">Manos posibles</th><th class="num">Probabilidad teórica</th><th class="num">1 de cada…</th><th class="num">Veces observada</th><th class="num">Frecuencia observada</th></tr>
+                    </thead>
+                    <tbody id="tabla"></tbody>
+                </table>
+            </div>
+            <p class="ps-note">Las jugadas raras (escalera real, escalera de color) casi nunca aparecen en la simulación aunque
+                se repartan 100,000 manos: su probabilidad es menor que 1 entre 64,000.</p>
+        </section>
+
+        <section class="ps-card">
+            <h2>Calculadora: ¿al menos un As?</h2>
+            <p>Si sacas <i>k</i> cartas sin reemplazo, el número de ases sigue una distribución <b>hipergeométrica</b>
+                (N = 52, K = 4). La probabilidad de no sacar ningún As es C(48, k) / C(52, k).</p>
+            <div class="ps-controls">
+                <div class="ps-field">
+                    <label for="k">Cartas que sacas (k)</label>
+                    <input type="number" id="k" value="5" min="1" max="52">
+                </div>
+            </div>
+            <div class="ps-kpis" id="ases"></div>
+            <div class="ps-chart"><canvas id="graficaAses"></canvas></div>
+        </section>
+    </main>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const PALOS = ['♠', '♥', '♦', '♣'];
+        const VALORES = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+        // Casos de cada jugada calculados con combinaciones en la librería propia
+        const TOTAL = Estadistica.combinaciones(52, 5);
+        const JUGADAS = Estadistica.manosPoker().map(m => [m.nombre, m.casos]);
+        let conteo, manos;
+
+        const BARAJA = [];
+        for (let palo = 0; palo < 4; palo++) for (let valor = 2; valor <= 14; valor++) BARAJA.push({ valor, palo });
+
+        function repartir() {
+            // Fisher–Yates (librería propia): 5 cartas distintas al azar
+            return Estadistica.barajar(BARAJA).slice(0, 5);
+        }
+
+        function clasificar(mano) {
+            return Estadistica.clasificarManoPoker(mano);
+        }
+
+        function dibujarMano(mano, nombre) {
+            $('mano').innerHTML = mano.map(c => {
+                const v = VALORES[c.valor] || c.valor;
+                const roja = c.palo === 1 || c.palo === 2;
+                return `<div class="carta ${roja ? 'roja' : ''}"><span>${v}</span><span class="palo">${PALOS[c.palo]}</span></div>`;
+            }).join('') + `<span class="mano-nombre">${nombre}</span>`;
+        }
+
+        function pintarTabla() {
+            $('tabla').innerHTML = JUGADAS.map(([nombre, casos]) => {
+                const p = casos / TOTAL;
+                const obs = conteo[nombre] || 0;
+                return `<tr>
+                    <td>${nombre}</td>
+                    <td class="num">${casos.toLocaleString('es-MX')}</td>
+                    <td class="num">${(p * 100).toFixed(4)} %</td>
+                    <td class="num">${Math.round(1 / p).toLocaleString('es-MX')}</td>
+                    <td class="num">${obs.toLocaleString('es-MX')}</td>
+                    <td class="num">${manos ? (obs / manos * 100).toFixed(4) + ' %' : '–'}</td>
+                </tr>`;
+            }).join('') + `<tr><td><b>Total</b></td><td class="num"><b>${TOTAL.toLocaleString('es-MX')}</b></td><td class="num">100 %</td><td></td><td class="num"><b>${manos.toLocaleString('es-MX')}</b></td><td></td></tr>`;
+        }
+
+        function jugar(n) {
+            let mano, nombre;
+            for (let i = 0; i < n; i++) {
+                mano = repartir();
+                nombre = clasificar(mano);
+                conteo[nombre] = (conteo[nombre] || 0) + 1;
+                manos++;
+            }
+            dibujarMano(mano, nombre);
+            pintarTabla();
+        }
+
+        function reiniciar() {
+            conteo = {};
+            manos = 0;
+            $('mano').innerHTML = '';
+            pintarTabla();
+        }
+
+        // ---------- Hipergeométrica: ases en k cartas ----------
+
+        const graficaAses = new Chart($('graficaAses'), {
+            type: 'bar',
+            data: { labels: ['0', '1', '2', '3', '4'], datasets: [{ label: 'P(X = x) %', data: [], backgroundColor: 'rgba(59,91,219,.75)', borderRadius: 4 }] },
+            options: {
+                maintainAspectRatio: false,
+                animation: false,
+                scales: { x: { title: { display: true, text: 'Número de ases' } }, y: { beginAtZero: true, title: { display: true, text: '%' } } }
+            }
+        });
+
+        function calcularAses() {
+            const k = Math.min(52, Math.max(1, parseInt($('k').value) || 1));
+            const probs = [0, 1, 2, 3, 4].map(x => Estadistica.hipergeometricaPMF(x, 52, 4, k));
+            const alMenosUno = 1 - probs[0];
+            $('ases').innerHTML = `
+                <div class="ps-kpi"><span>P(ningún As)</span><b>${(probs[0] * 100).toFixed(2)} %</b></div>
+                <div class="ps-kpi is-good"><span>P(al menos un As)</span><b>${(alMenosUno * 100).toFixed(2)} %</b></div>
+                <div class="ps-kpi"><span>Ases esperados</span><b>${Estadistica.hipergeometricaMomentos(52, 4, k).media.toFixed(3)}</b></div>`;
+            graficaAses.data.datasets[0].data = probs.map(p => p * 100);
+            graficaAses.update();
+        }
+
+        document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => jugar(Number(b.dataset.n))));
+        $('reiniciar').addEventListener('click', reiniciar);
+        $('k').addEventListener('input', calcularAses);
+        reiniciar();
+        calcularAses();
+    </script>
+</body>
+</html>

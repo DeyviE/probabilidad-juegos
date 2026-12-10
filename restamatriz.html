@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resta de Matrices</title>
+    <link rel="stylesheet" href="styleform.css">
+    <script src="assets/estadistica.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+       
+        .contenedor {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .matrix-container {
+            display: inline-block;
+            text-align: left;
+            margin: 20px;
+        }
+        label {
+            font-size: 20px;
+            font-weight: bold;
+            margin-right: 15px;
+            display: inline-block;
+            width: 150px;
+        }
+        input[type="number"] {
+            padding: 5px;
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            width: 60px;
+            text-align: center;
+        }
+        #resultado {
+            margin-top: 20px;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+            </nav>
+            <nav>
+                <a href="sumamatiz.html">Suma matriz</a>
+                <a href="restamatriz.html">Resta matriz</a>
+                <a href="multiplicacionmatriz.html">Multiplicación matriz</a>
+                <a href="divisionmatriz.html">División matriz</a>
+                <a href="minimoscuadrados.html">Mínimos cuadrados</a>
+                <a href="transpuesta.html">transpuesta matriz</a>
+                <a href="matrizinversa.html">inversa matriz</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1>Resta de Matrices</h1>
+                <p>Para restar dos matrices, ambas deben tener el mismo número de filas y columnas. La resta se realiza restando cada elemento correspondiente de las matrices, es decir:</p>
+                <p><strong>(A - B)[i][j] = A[i][j] - B[i][j]</strong></p>
+                <p>Cada elemento de la matriz resultante es la resta de los elementos en la misma posición de las matrices originales.</p>
+                <label for="filas">Filas:</label>
+                <input type="number" id="filas" min="1" value="2">
+                <label for="columnas">Columnas:</label>
+                <input type="number" id="columnas" min="1" value="2">
+                <button onclick="generarCampos()">Generar Matrices</button>
+                
+                <div id="matrices"></div>
+                <button onclick="restarMatrices()">Restar</button>
+                <div id="resultado"></div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        function generarCampos() {
+            let filas = document.getElementById("filas").value;
+            let columnas = document.getElementById("columnas").value;
+            let contenedor = document.getElementById("matrices");
+            contenedor.innerHTML = "";
+            
+            ['A', 'B'].forEach(matriz => {
+                let div = document.createElement("div");
+                div.classList.add("matrix-container");
+                div.innerHTML = `<h3>Matriz ${matriz}</h3>`;
+                for (let i = 0; i < filas; i++) {
+                    for (let j = 0; j < columnas; j++) {
+                        div.innerHTML += `<input type='number' id='${matriz}_${i}_${j}' value='0' size='3'>`;
+                    }
+                    div.innerHTML += "<br>";
+                }
+                contenedor.appendChild(div);
+            });
+        }
+
+        // Lee una matriz de los campos  prefijo_i_j
+        function leerMatriz(prefijo, filas, columnas) {
+            return Array.from({ length: filas }, (_, i) => Array.from({ length: columnas }, (_, j) =>
+                Number(document.getElementById(`${prefijo}_${i}_${j}`).value)));
+        }
+        function pintarMatriz(titulo, M) {
+            let html = `<h3>${titulo}</h3>`;
+            M.forEach(fila => {
+                fila.forEach(v => { html += `<input type='number' value='${Number.isInteger(v) ? v : Number(v.toFixed(6))}' size='3' disabled>`; });
+                html += "<br>";
+            });
+            document.getElementById("resultado").innerHTML = html;
+        }
+        function restarMatrices() {
+            let filas = Number(document.getElementById("filas").value);
+            let columnas = Number(document.getElementById("columnas").value);
+            try {
+                const A = leerMatriz('A', filas, columnas), B = leerMatriz('B', filas, columnas);
+                pintarMatriz("Resultado", Estadistica.restaMatrices(A, B));   // librería propia
+            } catch (e) { alert(e.message); }
+        }
+    </script>
+</body>
+</html>

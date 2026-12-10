@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correlación</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <script src="assets/paginas.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Correlación de Pearson</h1>
+        <p class="ps-lead">El coeficiente de correlación r divide la covarianza entre el producto de las desviaciones
+            estándar. Así queda entre −1 y 1 sin importar las unidades: r = 1 es una recta creciente perfecta, r = −1 una
+            recta decreciente perfecta y r ≈ 0 indica que no hay relación <i>lineal</i>.</p>
+
+        <section class="ps-card">
+            <h2>Fórmula</h2>
+            <p>r = Cov(X, Y) / (σ<sub>X</sub> · σ<sub>Y</sub>) &nbsp;&nbsp;·&nbsp;&nbsp; r² = proporción de la variación de Y explicada por una recta en X.</p>
+            <p class="ps-note">Correlación no implica causalidad: dos variables pueden estar correlacionadas porque ambas
+                dependen de una tercera.</p>
+        </section>
+
+        <section class="ps-card">
+            <h2>Calculadora</h2>
+            <p>Un par <b>x, y</b> por renglón. Prueba los ejemplos:</p>
+            <div class="ps-controls">
+                <button type="button" class="ps-btn-secondary" data-ej="0">Horas vs pérdida (positiva)</button>
+                <button type="button" class="ps-btn-secondary" data-ej="1">Apuestas vs saldo (negativa)</button>
+                <button type="button" class="ps-btn-secondary" data-ej="2">Dado 1 vs dado 2 (≈ 0)</button>
+            </div>
+            <textarea id="datos" style="min-height:170px;margin-top:.6rem"></textarea>
+            <div class="ps-controls" style="margin-top:.6rem">
+                <button type="button" data-accion="calcular">Calcular</button>
+            </div>
+            <div class="ps-kpis" id="kpis"></div>
+            <div id="grafica" class="ps-chart" style="height:380px"></div>
+        </section>
+    </main>
+
+    <script>
+        const { $, fmt } = Pagina;
+        const EJEMPLOS = [
+            'horas,perdida\n1,12\n2,20\n2,28\n3,35\n4,41\n5,55\n5,49\n6,66\n7,70\n8,86',
+            'apuestas,saldo\n5,96\n10,93\n15,88\n20,86\n25,79\n30,77\n35,70\n40,69\n45,61\n50,58',
+            'dado1,dado2\n3,5\n6,2\n1,1\n4,6\n2,3\n5,5\n6,1\n1,4\n3,2\n2,6\n4,4\n5,1\n6,6\n1,3\n4,2'
+        ];
+
+        function calcular() {
+            try {
+                const t = Estadistica.parsearTabla($('datos').value);
+                if (t.columnas.length !== 2) throw new Error('se necesitan exactamente 2 columnas (x, y)');
+                const [x, y] = t.columnas;
+                const r = Estadistica.correlacion(x, y);
+                const recta = Estadistica.ajustePolinomial(x, y, 1);
+                Pagina.kpis('kpis', [
+                    ['n', x.length],
+                    ['Covarianza', fmt(Estadistica.covarianza(x, y))],
+                    ['σ X · σ Y', fmt(Estadistica.desviacionEstandar(x) * Estadistica.desviacionEstandar(y))],
+                    ['r', fmt(r), r >= 0 ? 'is-good' : 'is-bad'],
+                    ['r²', fmt(r * r)],
+                    ['Interpretación', Estadistica.interpretarCorrelacion(r)]
+                ]);
+                const [x0, x1] = [Math.min(...x), Math.max(...x)];
+                Pagina.grafica('grafica').setOption({
+                    tooltip: { trigger: 'item' },
+                    legend: { top: 0 },
+                    xAxis: { name: t.encabezados[0], nameLocation: 'middle', nameGap: 28, scale: true },
+                    yAxis: { name: t.encabezados[1], scale: true },
+                    series: [
+                        { name: 'Datos', type: 'scatter', symbolSize: 11, data: x.map((v, i) => [v, y[i]]), itemStyle: { color: '#3b5bdb' } },
+                        { name: `Recta: ${recta.ecuacion.replace('y = ', 'y = ')}`, type: 'line', symbol: 'none', data: [[x0, recta.predecir(x0)], [x1, recta.predecir(x1)]], lineStyle: { color: '#f59e0b', width: 3 } }
+                    ]
+                }, true);
+            } catch (e) {
+                Pagina.mostrarError('kpis', e);
+            }
+        }
+        document.querySelectorAll('[data-ej]').forEach(b => b.addEventListener('click', () => { $('datos').value = EJEMPLOS[b.dataset.ej]; calcular(); }));
+        Pagina.iniciar({ entrada: 'datos', ejemplo: EJEMPLOS[0], calcular });
+    </script>
+</body>
+</html>

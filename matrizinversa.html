@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inversa de Matrices</title>
+    <link rel="stylesheet" href="styleform.css">
+    <script src="assets/estadistica.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+      
+        .contenedor {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .matrix-container {
+            display: inline-block;
+            text-align: left;
+            margin: 20px;
+        }
+        label {
+            font-size: 24px; /* Aumentado el tamaño de la fuente */
+            font-weight: bold;
+            margin-right: 15px;
+            display: inline-block;
+            width: 150px;
+        }
+        input[type="number"] {
+            padding: 5px;
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            width: 60px;
+            text-align: center;
+        }
+        #resultado {
+            margin-top: 20px;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+            </nav>
+            <nav>
+                <a href="sumamatiz.html">Suma matriz</a>
+                <a href="restamatriz.html">Resta matriz</a>
+                <a href="multiplicacionmatriz.html">Multiplicación matriz</a>
+                <a href="divisionmatriz.html">División matriz</a>
+                <a href="minimoscuadrados.html">Mínimos cuadrados</a>
+                <a href="transpuesta.html">transpuesta matriz</a>
+                <a href="matrizinversa.html">inversa matriz</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1>Inversa de una Matriz</h1>
+                <p>La <strong>inversa de una matriz</strong> A, denotada como A<sup>-1</sup>, es otra matriz que, cuando se multiplica por A, da como resultado la matriz identidad (I). Es decir, A * A<sup>-1</sup> = I. Solo las matrices cuadradas (con el mismo número de filas y columnas) tienen inversa, y además, su determinante debe ser distinto de cero para que exista.</p>
+                <p>En otras palabras, la matriz inversa "deshace" la operación realizada por la matriz original.</p>
+                
+                <h2>Ejemplo:</h2>
+                <p>Sea la matriz A:</p>
+                <pre>
+                A = | 4  7 |
+                    | 2  6 |
+                </pre>
+                
+                <h3>Paso 1: Calcular el determinante de A</h3>
+                <p>Para una matriz 2x2 de la forma:</p>
+                <pre>
+                    A = | a  b |
+                        | c  d |
+                </pre>
+                <p>El determinante se calcula como:</p>
+                <pre>
+                    det(A) = (a * d) - (b * c)
+                </pre>
+                <p>Aplicando esto a nuestra matriz A:</p>
+                <pre>
+                    det(A) = (4 * 6) - (7 * 2) = 24 - 14 = 10
+                </pre>
+                <p>Como el determinante es distinto de cero (det(A) = 10), la matriz A tiene inversa.</p>
+
+                <h3>Paso 2: Calcular la inversa de A</h3>
+                <p>Para una matriz 2x2, la inversa se calcula como:</p>
+                <pre>
+                    A<sup>-1</sup> = (1/det(A)) * |  d  -b |
+                                         | -c   a |
+                </pre>
+                <p>Aplicando esto a nuestra matriz A:</p>
+                <pre>
+                    A<sup>-1</sup> = (1/10) * |  6  -7 |
+                                   | -2   4 |
+                </pre>
+                <p>Simplificando, obtenemos:</p>
+                <pre>
+                    A<sup>-1</sup> = |  0.6  -0.7 |
+                          | -0.2   0.4 |
+                </pre>
+
+                <label for="filasA">Filas de A:</label>
+                <input type="number" id="filasA" min="1" value="2">
+                <label for="columnasA">Columnas de A:</label>
+                <input type="number" id="columnasA" min="1" value="2">
+                <button onclick="generarCampos()">Generar Matriz</button>
+                
+                <div id="matrices"></div>
+                <button onclick="calcularInversa()">Calcular Inversa</button>
+                <div id="resultado"></div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        function generarCampos() {
+            let filasA = document.getElementById("filasA").value;
+            let columnasA = document.getElementById("columnasA").value;
+            
+            if (filasA != columnasA) {
+                alert("La matriz debe ser cuadrada (el número de filas debe ser igual al número de columnas).");
+                return;
+            }
+            
+            let contenedor = document.getElementById("matrices");
+            contenedor.innerHTML = "";
+            
+            let div = document.createElement("div");
+            div.classList.add("matrix-container");
+            div.innerHTML = "<h3>Matriz A</h3>";
+            for (let i = 0; i < filasA; i++) {
+                for (let j = 0; j < columnasA; j++) {
+                    div.innerHTML += `<input type='number' id='A_${i}_${j}' value='0' size='3'>`;
+                }
+                div.innerHTML += "<br>";
+            }
+            contenedor.appendChild(div);
+        }
+
+        // Lee una matriz de los campos  prefijo_i_j
+        function leerMatriz(prefijo, filas, columnas) {
+            return Array.from({ length: filas }, (_, i) => Array.from({ length: columnas }, (_, j) =>
+                Number(document.getElementById(`${prefijo}_${i}_${j}`).value)));
+        }
+        function pintarMatriz(titulo, M) {
+            let html = `<h3>${titulo}</h3>`;
+            M.forEach(fila => {
+                fila.forEach(v => { html += `<input type='number' value='${Number.isInteger(v) ? v : Number(v.toFixed(6))}' size='3' disabled>`; });
+                html += "<br>";
+            });
+            document.getElementById("resultado").innerHTML = html;
+        }
+        function calcularInversa() {
+            let filasA = Number(document.getElementById("filasA").value);
+            let columnasA = Number(document.getElementById("columnasA").value);
+            if (filasA !== columnasA) {
+                alert("La matriz debe ser cuadrada (el número de filas debe ser igual al número de columnas).");
+                return;
+            }
+            try {
+                const A = leerMatriz('A', filasA, columnasA);
+                pintarMatriz(`Resultado de la Inversa (det = ${Number(Estadistica.determinante(A).toFixed(6))})`, Estadistica.inversa(A));   // librería propia
+            } catch (e) {
+                alert("La matriz no tiene inversa (su determinante es cero).");
+            }
+        }
+    </script>
+</body>
+</html>

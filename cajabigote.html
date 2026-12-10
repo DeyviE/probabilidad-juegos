@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagrama de caja y bigote</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <script src="assets/paginas.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Diagrama de caja y bigote</h1>
+        <p class="ps-lead">Resume una variable con cinco números: la caja va de Q1 a Q3 (el 50 % central de los datos), la
+            línea interior es la mediana y los bigotes llegan hasta el último dato que no es atípico. Los datos fuera de
+            [Q1 − 1.5·RIC, Q3 + 1.5·RIC] se marcan como <b>atípicos</b> (criterio de Tukey).</p>
+
+        <section class="ps-card">
+            <h2>Calculadora</h2>
+            <p>Una columna por grupo; cada grupo da una caja. Ejemplo: ganancia final de 15 jugadores después de 100 apuestas
+                de 1 en tres juegos (uno de ellos tuvo mucha suerte).</p>
+            <textarea id="datos" style="min-height:220px"></textarea>
+            <div class="ps-controls" style="margin-top:.6rem">
+                <button type="button" data-accion="calcular">Calcular</button>
+                <button type="button" data-accion="ejemplo" class="ps-btn-secondary">Datos de ejemplo</button>
+            </div>
+            <div id="grafica" class="ps-chart" style="height:400px"></div>
+            <div id="tabla"></div>
+            <div id="kpis"></div>
+        </section>
+    </main>
+
+    <script>
+        const { $, fmt } = Pagina;
+        const EJEMPLO = `ruleta_europea,ruleta_americana,dados_7
+-4,-8,-25
+2,-4,-40
+-6,-10,-10
+0,-6,-55
+-2,-2,-30
+-8,-12,-20
+4,0,-45
+-2,-6,-5
+-10,-14,-35
+-4,-4,-50
+6,-2,-15
+-2,-8,-60
+-6,-10,-25
+0,-6,-40
+26,-4,95`;
+
+        function calcular() {
+            try {
+                const t = Estadistica.parsearTabla($('datos').value);
+                const resumenes = t.columnas.map(c => Estadistica.cajaBigote(c));
+                Pagina.grafica('grafica').setOption({
+                    tooltip: { trigger: 'item' },
+                    grid: { left: 60, right: 30, bottom: 50 },
+                    xAxis: { type: 'category', data: t.encabezados },
+                    yAxis: { type: 'value', name: 'Valor', scale: true },
+                    series: [
+                        {
+                            name: 'Caja', type: 'boxplot',
+                            itemStyle: { color: 'rgba(245,158,11,.25)', borderColor: '#d97706', borderWidth: 2 },
+                            data: resumenes.map(r => [r.bigoteInferior, r.q1, r.mediana, r.q3, r.bigoteSuperior]),
+                            tooltip: { formatter: p => { const r = resumenes[p.dataIndex]; return `<b>${p.name}</b><br>Bigote sup.: ${fmt(r.bigoteSuperior)}<br>Q3: ${fmt(r.q3)}<br>Mediana: ${fmt(r.mediana)}<br>Q1: ${fmt(r.q1)}<br>Bigote inf.: ${fmt(r.bigoteInferior)}`; } }
+                        },
+                        {
+                            name: 'Atípicos', type: 'scatter', symbolSize: 11, itemStyle: { color: '#dc2626' },
+                            data: resumenes.flatMap((r, i) => r.atipicos.map(v => [i, v]))
+                        }
+                    ]
+                }, true);
+                $('tabla').innerHTML = Pagina.tabla(['Grupo', 'Mín', 'Q1', 'Mediana', 'Q3', 'Máx', 'RIC', 'Límites (Tukey)', 'Atípicos'],
+                    resumenes.map((r, i) => [`<b>${t.encabezados[i]}</b>`, fmt(r.minimo), fmt(r.q1), fmt(r.mediana), fmt(r.q3), fmt(r.maximo), fmt(r.ric),
+                        `[${fmt(r.limiteInferior)}, ${fmt(r.limiteSuperior)}]`, r.atipicos.length ? r.atipicos.join(', ') : '—']));
+                $('kpis').innerHTML = '';
+            } catch (e) {
+                Pagina.mostrarError('kpis', e);
+            }
+        }
+        Pagina.iniciar({ entrada: 'datos', ejemplo: EJEMPLO, calcular });
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curtosis</title>
+    <link rel="stylesheet" href="styleform.css">
+    <script src="assets/estadistica.js"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+      
+        #resultado, #formula {
+            font-size: 20px;
+        }
+        .pagina-ayuda {
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .img-fondo {
+            background-size: cover;
+            padding: 20px;
+        }
+      
+        .header {
+            background-color: #333;
+            padding: 10px;
+            text-align: center;
+            color: white;
+        }
+        nav a {
+            color: white;
+            padding: 10px;
+            text-decoration: none;
+        }
+        .contenedor {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .titulo {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        #file-input {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+            </nav>
+            <nav>
+                <a href="moda.html">Moda</a>
+                <a href="media.html">Media</a>
+                <a href="mediana.html">Mediana</a>
+                <a href="Varianza.html">Varianza</a>
+                <a href="desviacionestandar.html">Desviación Estándar</a>
+                <a href="cuartiles.html">Cuartiles</a>
+                <a href="sesgo.html">Sesgo</a>
+                <a href="curtosis.html">Curtosis</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1 class="titulo">Curtosis</h1>
+                
+                <section>
+                    <h2>¿Qué es la Curtosis?</h2>
+                    <p>La curtosis es una medida estadística que describe la forma de la distribución de datos, específicamente en relación con la presencia de valores extremos o colas en comparación con una distribución normal. Existen tres tipos principales de curtosis:</p>
+                    <ul>
+                        <li><strong>Leptocúrtica:</strong> Distribuciones con colas más largas y picos más altos que la distribución normal.</li>
+                        <li><strong>Mesocúrtica:</strong> Distribuciones con una forma similar a la distribución normal.</li>
+                        <li><strong>Platicúrtica:</strong> Distribuciones con colas más cortas y picos más bajos que la distribución normal.</li>
+                    </ul>
+                    <img src="IMG/1.png" alt="Ejemplo de Curtosis" style="max-width: 50%; height: auto; display: block; margin: 20px auto; border-radius: 8px;">
+
+                </section>
+                
+                <section>
+                    <h2>Fórmula de la Curtosis</h2>
+                    <p>La curtosis se calcula con la siguiente fórmula:</p>
+                    \[
+                    K = \frac{n \sum (x_i - \bar{x})^4}{\left( \sum (x_i - \bar{x})^2 \right)^2} \times \frac{1}{n(n-1)}
+                    \]
+                    <p>donde:</p>
+                    <ul>
+                        <li>\( K \) es la curtosis.</li>
+                        <li>\( n \) es el número de datos.</li>
+                        <li>\( x_i \) son los valores de la muestra.</li>
+                        <li>\( \bar{x} \) es la media de los datos.</li>
+                    </ul>
+                </section>
+                 
+                </section>
+                
+                <section>
+                    <h2>Calculadora de Curtosis</h2>
+                    <label for="datos">Ingresa los datos separados por comas:</label>
+                    <textarea id="datos"></textarea>
+                    <button onclick="calcularCurtosis()">Calcular</button>
+                    <div id="resultado"></div>
+                    <div id="formula"></div>
+                </section>
+
+                <section>
+                    <h2>Cargar archivo Excel con los datos</h2>
+                    <input type="file" id="file-input" accept=".xlsx" onchange="leerArchivo(event)">
+                </section>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        function calcularCurtosis() {
+            let inputDatos = document.getElementById("datos").value;
+            let valores;
+            try { valores = Estadistica.parsearNumeros(inputDatos); } catch (e) { valores = []; }
+
+            if (valores.length < 2) {
+                document.getElementById("resultado").innerHTML = "Por favor, ingresa al menos dos datos válidos.";
+                return;
+            }
+
+            let n = valores.length;
+            let media = Estadistica.media(valores);
+            let curtosis, curtosisExceso;
+            try { ({ curtosis, exceso: curtosisExceso } = Estadistica.curtosis(valores)); }   // librería propia
+            catch (e) { document.getElementById("resultado").innerHTML = e.message; return; }
+
+            // Mostrar resultados
+            document.getElementById("resultado").innerHTML = `
+                <p><strong>Curtosis:</strong> ${curtosis.toFixed(4)}</p>
+                <p><strong>Curtosis con exceso:</strong> ${curtosisExceso.toFixed(4)}</p>
+                <p>Tipo de distribución: ${determinarTipoCurtosis(curtosisExceso)}</p>
+            `;
+    
+            // Mostrar fórmula con valores insertados
+            let formulaHTML = `
+            \\[
+            K = \\frac{${n} \\sum (x_i - ${media.toFixed(2)})^4}{(\\sum (x_i - ${media.toFixed(2)})^2)^2}
+            \\]
+            `;
+            document.getElementById("formula").innerHTML = formulaHTML;
+            MathJax.Hub.Queue(["Typeset", MathJax.Hub, "formula"]);
+        }
+    
+        function determinarTipoCurtosis(curtosisExceso) {
+            if (curtosisExceso > 0) {
+                return "Leptocúrtica (colas más largas y pico más alto)";
+            } else if (curtosisExceso < 0) {
+                return "Platicúrtica (colas más cortas y pico más bajo)";
+            } else {
+                return "Mesocúrtica (similar a la normal)";
+            }
+        }    
+
+        function leerArchivo(event) {
+            let archivo = event.target.files[0];
+            if (!archivo) return;
+            
+            let lector = new FileReader();
+            lector.onload = function(e) {
+                let datos = e.target.result;
+                let workbook = XLSX.read(datos, { type: 'binary' });
+                let hoja = workbook.Sheets[workbook.SheetNames[0]];
+                let datosExcel = XLSX.utils.sheet_to_json(hoja, { header: 1 }).flat();
+                
+                let datosText = datosExcel.join(',');
+                document.getElementById("datos").value = datosText;
+            };
+            lector.readAsBinaryString(archivo);
+        }
+    </script>
+</body>
+</html>

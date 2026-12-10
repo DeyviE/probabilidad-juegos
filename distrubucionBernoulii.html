@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribución de Bernoulli</title>
+    <style>
+         /* Estilos del menú de navegación */
+    .nav-container {
+        background-color: #f5f5f5;
+        border-radius: 10px;
+        padding: 10px 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .nav-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .nav-item {
+        position: relative;
+    }
+    
+    .nav-link {
+        display: block;
+        padding: 8px 16px;
+        background-color: #4CAF50;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: background-color 0.3s;
+    }
+    
+    .nav-link:hover {
+        background-color: #45a049;
+    }
+    
+    .nav-link.active {
+        background-color: #3d8b40;
+    }
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 2px;
+        }
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .results-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .chart-wrapper, .table-wrapper {
+            flex: 1;
+        }
+        .chart {
+            width: 100%;
+            height: 300px;
+        }
+        .experiment {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .outcome {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            text-align: center;
+            line-height: 40px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .probability-table {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .sum-row {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+        .probability-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .probability-control input {
+            width: 60px;
+        }
+        .equation {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: "Courier New", monospace;
+            border-left: 4px solid #4CAF50;
+        }
+        .distribution-section {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .distribution-charts {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .distribution-chart {
+            flex: 1;
+            height: 250px;
+        }
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .stat-box {
+            flex: 1;
+            background-color: #e9f7ef;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        .mean-section {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <div class="container">
+ <ul class="nav-menu">
+    <!-- SECCIÓN VARIABLES CONTINUAS -->
+    <li class="nav-section">Variables Aleatorias Continuas</li>
+    <li class="nav-item"><a href="distribuionuniforme.html" class="nav-link">Uniforme</a></li>
+    <li class="nav-item"><a href="distribucionGaussiana.html" class="nav-link">Gaussiana</a></li>
+    <li class="nav-item"><a href="distribucionexponencial.html" class="nav-link">Exponencial</a></li>
+
+    <!-- Separador visual (opcional) -->
+    <li class="nav-divider"><hr></li>
+
+    <!-- SECCIÓN VARIABLES DISCRETAS -->
+    <li class="nav-section">Variables Aleatorias Discretas</li>
+    <li class="nav-item"><a href="distrubucionBernoulii.html" class="nav-link">Bernoulli</a></li>
+    <li class="nav-item"><a href="distribucionBinomial.html" class="nav-link">Binomial</a></li>
+    <li class="nav-item"><a href="distribucionBinomialNegativa.html" class="nav-link active">Binomial Negativa</a></li>
+    <li class="nav-item"><a href="distribucionPoisson.html" class="nav-link">Poisson</a></li>
+    <li class="nav-item"><a href="distribucionGeometrica.html" class="nav-link">Geometrica</a></li>
+    <li class="nav-item"><a href="distribucionHipergeometrica.html" class="nav-link">HiperGeometrica</a></li>
+
+    <!-- Separador visual (opcional) -->
+    <li class="nav-divider"><hr></li>
+
+    <!-- OTRAS SECCIONES -->
+    <li class="nav-section">Otros</li>
+    <li class="nav-item"><a href="urna.html" class="nav-link">Juego pelotas</a></li>
+    <li class="nav-item"><a href="distribucionGama.html" class="nav-link">Gama</a></li>
+</ul>
+        <h1>Distribución de Bernoulli</h1>
+      
+        
+        <div class="experiment">
+            <h2>Experimento de Bernoulli</h2>
+            <div>
+                <div class="outcome" style="background-color: #4CAF50;">Éxito (1)</div>
+                <div class="outcome" style="background-color: #FF6384;">Fracaso (0)</div>
+            </div>
+            <div class="probability-control">
+                <label for="probability">Probabilidad de éxito (p):</label>
+                <input type="number" id="probability" min="0" max="1" step="0.01" value="0.5">
+            </div>
+            <p>Un ensayo de Bernoulli tiene dos posibles resultados: 1 (éxito) con probabilidad p y 0 (fracaso) con probabilidad 1-p</p>
+        </div>
+        
+        <div class="mean-section">
+            <h3>Media de la Distribución de Probabilidad</h3>
+            
+            <div class="equation">
+                <p><strong>Fórmula de la media:</strong></p>
+                <p>μ = E[X] = p</p>
+                <p>Donde:</p>
+                <ul>
+                    <li>p = probabilidad de éxito</li>
+                </ul>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <p><strong>Media teórica:</strong></p>
+                    <p id="theoreticalMean">0.5</p>
+                </div>
+                
+                <div class="stat-box">
+                    <p><strong>Media de la simulación:</strong></p>
+                    <p id="meanValue">0</p>
+                </div>
+                
+                <div class="stat-box">
+                    <p><strong>Diferencia:</strong></p>
+                    <p id="meanDifference">0</p>
+                </div>
+            </div>
+            
+            <div class="distribution-chart">
+                <canvas id="meanChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="simulate1">Simular 1 vez</button>
+            <button id="simulate10">Simular 10 veces</button>
+            <button id="simulate100">Simular 100 veces</button>
+            <button id="simulate1000">Simular 1000 veces</button>
+            <button id="reset">Reiniciar</button>
+            <div>
+                <label for="speed">Velocidad:</label>
+                <input type="range" id="speed" min="1" max="10" value="5">
+            </div>
+        </div>
+        
+        <div class="distribution-section">
+            <h3>Propiedades de la Distribución de Bernoulli</h3>
+            
+            <div class="equation">
+                <p><strong>Función de masa de probabilidad (PMF):</strong></p>
+                <p>P(X = x) = p<sup>x</sup>(1-p)<sup>1-x</sup> para x ∈ {0, 1}</p>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <p><strong>Media (Valor esperado):</strong></p>
+                    <p>E[X] = p</p>
+                    <p>Media teórica: <span id="theoreticalMean2">0.5</span></p>
+                    <p>Media de la simulación: <span id="meanValue2">0</span></p>
+                </div>
+                
+                <div class="stat-box">
+                    <p><strong>Varianza:</strong></p>
+                    <p>Var(X) = p(1-p)</p>
+                    <p>Varianza teórica: <span id="theoreticalVariance">0.25</span></p>
+                    <p>Varianza de la simulación: <span id="varianceValue">0</span></p>
+                </div>
+            </div>
+            
+            <div class="distribution-charts">
+                <div class="distribution-chart">
+                    <canvas id="pmfChart"></canvas>
+                </div>
+                <div class="distribution-chart">
+                    <canvas id="cdfChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <h3>Resultados</h3>
+            <p>Total de simulaciones: <span id="total">0</span></p>
+            <p>Éxitos (1): <span id="successCount">0</span> (<span id="successPercent">0</span>%)</p>
+            <p>Fracasos (0): <span id="failureCount">0</span> (<span id="failurePercent">0</span>%)</p>
+            
+            <div class="results-container">
+                <div class="chart-wrapper">
+                    <div class="chart">
+                        <canvas id="frequencyChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="table-wrapper">
+                    <div class="probability-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Resultado</th>
+                                    <th>Frecuencia</th>
+                                    <th>Probabilidad</th>
+                                    <th>Probabilidad teórica</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>0 (Fracaso)</td>
+                                    <td id="freq0">0</td>
+                                    <td id="prob0">0%</td>
+                                    <td id="theoretical0">50%</td>
+                                </tr>
+                                <tr>
+                                    <td>1 (Éxito)</td>
+                                    <td id="freq1">0</td>
+                                    <td id="prob1">0%</td>
+                                    <td id="theoretical1">50%</td>
+                                </tr>
+                                <tr class="sum-row">
+                                    <td>Total</td>
+                                    <td id="totalFreq">0</td>
+                                    <td>100%</td>
+                                    <td>100%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <h3>Cuadrícula de Resultados</h3>
+            <p>Cada celda representa una simulación: <span style="color: #4CAF50">1 (éxito)</span> o <span style="color: #FF6384">0 (fracaso)</span></p>
+            <div class="grid-container" id="grid"></div>
+        </div>
+    </div>
+
+    <script src="assets/estadistica.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let successCount = 0;
+        let failureCount = 0;
+        let totalSimulations = 0;
+        let gridCells = [];
+        let animationId = null;
+        let simulationSpeed = 5;
+        let probability = 0.5;
+        let meanHistory = [];
+
+        const colors = {
+            0: '#FF6384',
+            1: '#4CAF50'
+        };
+
+        const gridContainer = document.getElementById('grid');
+        const totalElement = document.getElementById('total');
+        const successCountElement = document.getElementById('successCount');
+        const failureCountElement = document.getElementById('failureCount');
+        const successPercentElement = document.getElementById('successPercent');
+        const failurePercentElement = document.getElementById('failurePercent');
+        const speedControl = document.getElementById('speed');
+        const probabilityInput = document.getElementById('probability');
+        const meanValueElement = document.getElementById('meanValue');
+        const meanValueElement2 = document.getElementById('meanValue2');
+        const varianceValueElement = document.getElementById('varianceValue');
+        const theoreticalMeanElement = document.getElementById('theoreticalMean');
+        const theoreticalMeanElement2 = document.getElementById('theoreticalMean2');
+        const theoreticalVarianceElement = document.getElementById('theoreticalVariance');
+        const meanDifferenceElement = document.getElementById('meanDifference');
+
+        // Gráfico de frecuencia de resultados
+        const frequencyCtx = document.getElementById('frequencyChart').getContext('2d');
+        const frequencyChart = new Chart(frequencyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['0 (Fracaso)', '1 (Éxito)'],
+                datasets: [{
+                    label: 'Frecuencia de resultados',
+                    data: [0, 0],
+                    backgroundColor: [colors[0], colors[1]],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Gráfico de función de masa de probabilidad (PMF)
+        const pmfCtx = document.getElementById('pmfChart').getContext('2d');
+        const pmfChart = new Chart(pmfCtx, {
+            type: 'bar',
+            data: {
+                labels: ['0', '1'],
+                datasets: [{
+                    label: 'Función de Masa de Probabilidad (PMF)',
+                    data: [1-probability, probability],
+                    backgroundColor: [colors[0], colors[1]],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        max: 1
+                    }
+                }
+            }
+        });
+
+        // Gráfico de función de distribución acumulativa (CDF)
+        const cdfCtx = document.getElementById('cdfChart').getContext('2d');
+        const cdfChart = new Chart(cdfCtx, {
+            type: 'line',
+            data: {
+                labels: ['x < 0', '0 ≤ x < 1', 'x ≥ 1'],
+                datasets: [{
+                    label: 'Función de Distribución Acumulativa (CDF)',
+                    data: [0, 1-probability, 1],
+                    borderColor: '#4CAF50',
+                    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                    fill: true,
+                    tension: 0,
+                    pointBackgroundColor: '#4CAF50',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        max: 1
+                    }
+                }
+            }
+        });
+
+        // Gráfico de media
+        const meanCtx = document.getElementById('meanChart').getContext('2d');
+        const meanChart = new Chart(meanCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Media de la simulación',
+                    data: [],
+                    borderColor: '#2196F3',
+                    backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                    fill: true,
+                    tension: 0.1
+                }, {
+                    label: 'Media teórica',
+                    data: [],
+                    borderColor: '#4CAF50',
+                    backgroundColor: 'rgba(76, 175, 80, 0)',
+                    borderDash: [5, 5],
+                    borderWidth: 2,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Valor de la media'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Número de simulaciones'
+                        }
+                    }
+                }
+            }
+        });
+
+        function simulate() {
+            const result = Estadistica.muestraBernoulli(probability);   // librería propia
+
+            if (result === 1) {
+                successCount++;
+            } else {
+                failureCount++;
+            }
+            totalSimulations++;
+
+            return result;
+        }
+
+        function updateUI(result) {
+            totalElement.textContent = totalSimulations;
+            successCountElement.textContent = successCount;
+            failureCountElement.textContent = failureCount;
+            
+            const successPercent = totalSimulations > 0 ? (successCount / totalSimulations * 100).toFixed(2) : 0;
+            const failurePercent = totalSimulations > 0 ? (failureCount / totalSimulations * 100).toFixed(2) : 0;
+            
+            successPercentElement.textContent = successPercent;
+            failurePercentElement.textContent = failurePercent;
+            
+            frequencyChart.data.datasets[0].data = [failureCount, successCount];
+            frequencyChart.update();
+
+            document.getElementById('freq0').textContent = failureCount;
+            document.getElementById('freq1').textContent = successCount;
+            document.getElementById('prob0').textContent = failurePercent + '%';
+            document.getElementById('prob1').textContent = successPercent + '%';
+            document.getElementById('totalFreq').textContent = totalSimulations;
+            
+            const theoreticalFailure = (100 - probability * 100).toFixed(2);
+            const theoreticalSuccess = (probability * 100).toFixed(2);
+            
+            document.getElementById('theoretical0').textContent = theoreticalFailure + '%';
+            document.getElementById('theoretical1').textContent = theoreticalSuccess + '%';
+
+            // Calcular y mostrar la media y varianza
+            const mean = totalSimulations > 0 ? successCount / totalSimulations : 0;
+            const variance = totalSimulations > 0 ? mean * (1 - mean) : 0;
+            
+            meanValueElement.textContent = mean.toFixed(4);
+            meanValueElement2.textContent = mean.toFixed(4);
+            varianceValueElement.textContent = variance.toFixed(4);
+
+            // Calcular diferencia con media teórica
+            const difference = Math.abs(mean - probability);
+            meanDifferenceElement.textContent = difference.toFixed(4);
+            
+            // Actualizar gráfico de media
+            meanHistory.push(mean);
+            
+            meanChart.data.labels = Array.from({length: meanHistory.length}, (_, i) => i + 1);
+            meanChart.data.datasets[0].data = meanHistory;
+            meanChart.data.datasets[1].data = Array(meanHistory.length).fill(probability);
+            meanChart.update();
+
+            if (result !== undefined) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.style.backgroundColor = colors[result];
+                cell.textContent = result;
+                cell.title = `Resultado: ${result}`;
+                gridContainer.appendChild(cell);
+                gridCells.push(cell);
+
+                if (gridCells.length > 1000) {
+                    gridContainer.removeChild(gridCells[0]);
+                    gridCells.shift();
+                }
+            }
+        }
+
+        function updateDistributionCharts() {
+            pmfChart.data.datasets[0].data = [1-probability, probability];
+            pmfChart.update();
+            
+            cdfChart.data.datasets[0].data = [0, 1-probability, 1];
+            cdfChart.update();
+            
+            // Actualizar valores teóricos
+            theoreticalMeanElement.textContent = probability.toFixed(2);
+            theoreticalMeanElement2.textContent = probability.toFixed(2);
+            theoreticalVarianceElement.textContent = Estadistica.bernoulliMomentos(probability).varianza.toFixed(2);
+            
+            // Actualizar gráfico de media con nueva probabilidad teórica
+            meanChart.data.datasets[1].data = Array(meanHistory.length).fill(probability);
+            meanChart.update();
+        }
+
+        function simulateMultiple(times, delay = 0) {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                clearTimeout(animationId);
+            }
+
+            let count = 0;
+            let delayTime = (11 - simulationSpeed) * 20;
+
+            function runSimulation() {
+                if (count < times) {
+                    const result = simulate();
+                    updateUI(result);
+                    count++;
+
+                    if (delay > 0) {
+                        animationId = setTimeout(runSimulation, delayTime);
+                    } else {
+                        animationId = requestAnimationFrame(runSimulation);
+                    }
+                } else {
+                    animationId = null;
+                }
+            }
+
+            runSimulation();
+        }
+
+        document.getElementById('simulate1').addEventListener('click', () => {
+            const result = simulate();
+            updateUI(result);
+        });
+
+        document.getElementById('simulate10').addEventListener('click', () => {
+            simulateMultiple(10, 100);
+        });
+
+        document.getElementById('simulate100').addEventListener('click', () => {
+            simulateMultiple(100, 10);
+        });
+
+        document.getElementById('simulate1000').addEventListener('click', () => {
+            simulateMultiple(1000);
+        });
+
+        document.getElementById('reset').addEventListener('click', () => {
+            successCount = 0;
+            failureCount = 0;
+            totalSimulations = 0;
+            gridContainer.innerHTML = '';
+            gridCells = [];
+            meanHistory = [];
+            updateUI();
+
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                clearTimeout(animationId);
+                animationId = null;
+            }
+        });
+
+        speedControl.addEventListener('input', () => {
+            simulationSpeed = parseInt(speedControl.value);
+        });
+
+        probabilityInput.addEventListener('change', () => {
+            let newProb = parseFloat(probabilityInput.value);
+            if (isNaN(newProb)) newProb = 0.5;
+            if (newProb < 0) newProb = 0;
+            if (newProb > 1) newProb = 1;
+            
+            probability = newProb;
+            probabilityInput.value = probability.toFixed(2);
+            
+            // Actualizar las probabilidades teóricas
+            const theoreticalFailure = (100 - probability * 100).toFixed(2);
+            const theoreticalSuccess = (probability * 100).toFixed(2);
+            
+            document.getElementById('theoretical0').textContent = theoreticalFailure + '%';
+            document.getElementById('theoretical1').textContent = theoreticalSuccess + '%';
+            
+            // Actualizar las etiquetas del gráfico con los valores teóricos
+            frequencyChart.data.labels = [
+                `0 (Fracaso)\n${theoreticalFailure}%`, 
+                `1 (Éxito)\n${theoreticalSuccess}%`
+            ];
+            frequencyChart.update();
+            
+            // Actualizar los gráficos de distribución
+            updateDistributionCharts();
+        });
+
+        // Inicializar la UI
+        updateUI();
+        updateDistributionCharts();
+    </script>
+</body>
+</html>

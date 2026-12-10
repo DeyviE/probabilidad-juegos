@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desviación Estándar</title>
+    <link rel="stylesheet" href="styleform.css">
+
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.3.3/dist/echarts.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+    
+        #resultado, #formula {
+            font-size: 20px;
+        }
+        .pagina-ayuda {
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .img-fondo {
+            background-size: cover;
+            padding: 20px;
+        }
+    
+        .header {
+            background-color: #333;
+            padding: 10px;
+            text-align: center;
+            color: white;
+        }
+        nav a {
+            color: white;
+            padding: 10px;
+            text-decoration: none;
+        }
+        .contenedor {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .titulo {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        #file-input {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+    </style>
+    <script src="assets/estadistica.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+
+            </nav>
+            <nav>
+                <a href="moda.html">Moda</a>
+                <a href="media.html">Media</a>
+                <a href="mediana.html">Mediana</a>
+                <a href="Varianza.html">Varianza</a>
+                <a href="desviacionestandar.html">Desviación Estándar</a>
+                <a href="cuartiles.html">Cuartiles</a>
+                <a href="sesgo.html">Sesgo</a>
+                <a href="curtosis.html">Curtosis</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1 class="titulo">Desviación Estándar</h1>
+                
+                <section>
+                    <h2>¿Qué es la Desviación Estándar?</h2>
+                    <p>La desviación estándar es una medida de dispersión que indica cuánto se alejan los valores de un conjunto de datos de su media. Es útil para entender la variabilidad de los datos y se usa en estadística, economía, ingeniería y muchas otras áreas.</p>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdXjzxPbLZ37vneOKN_R322RhLUWrEZR6KPA&s" alt="Ejemplo gráfico de desviación estándar">
+                </section>
+                
+                <section>
+                    <h2>Fórmula de la Desviación Estándar</h2>
+                    <p>La desviación estándar de una muestra se calcula con la siguiente fórmula:</p>
+                    <p id="formula">\[ \sigma = \sqrt{ \frac{\sum (x_i - \bar{x})^2}{n} } \]</p>
+                    <p>Donde:</p>
+                    <ul>
+                        <li>\( x_i \) son los valores del conjunto de datos.</li>
+                        <li>\( \bar{x} \) es la media de los datos.</li>
+                        <li>\( n \) es el número total de datos.</li>
+                    </ul>
+                </section>
+                
+                <section>
+                    <h2>Calculadora de Desviación Estándar</h2>
+                    <label for="datos">Ingresa los datos separados por comas:</label>
+                    <textarea id="datos" placeholder="Ejemplo: 5,10,15,20,25"></textarea>
+                    <button onclick="calcularDesviacion()">Calcular</button>
+                    <div id="resultado"></div>
+                </section>
+
+                <section>
+                    <h2>Cargar archivo Excel con los datos</h2>
+                    <input type="file" id="file-input" accept=".xlsx" onchange="leerArchivo(event)">
+                </section>
+
+                <section>
+                    <h2>Gráfica de los Datos</h2>
+                    <div id="grafica" style="width: 100%; height: 400px;"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        function calcularDesviacion() {
+            let inputDatos = document.getElementById("datos").value;
+            let valores = inputDatos.split(',').filter(s => s.trim() !== '').map(Number).filter(n => !isNaN(n));
+            
+            if (valores.length === 0) {
+                document.getElementById("resultado").innerHTML = "Por favor, ingresa datos válidos.";
+                return;
+            }
+            
+            let media = Estadistica.media(valores);
+            let desviacion = Estadistica.desviacionEstandar(valores); // poblacional (÷ n), igual que la fórmula mostrada
+            let sumatoria = valores.map(x => `( ${x} - ${media.toFixed(2)} )^2`).join(' + ');
+
+            let formulaHTML = `\\[ \\sigma = \\sqrt{ \\frac{${sumatoria}}{${valores.length}} } \\]`;
+            document.getElementById("formula").innerHTML = formulaHTML;
+            MathJax.Hub.Queue(["Typeset", MathJax.Hub, "formula"]);
+            
+            document.getElementById("resultado").innerHTML = `<p>Desviación estándar: ${desviacion.toFixed(2)}</p>`;
+            
+            // Crear la gráfica
+            let myChart = echarts.init(document.getElementById('grafica'));
+
+            let option = {
+                xAxis: {
+                    type: 'category',
+                    data: valores.map((_, index) => `Dato ${index + 1}`)
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        data: valores,
+                        type: 'bar'
+                    }
+                ]
+            };
+
+            myChart.setOption(option);
+        }
+
+        function leerArchivo(event) {
+            let archivo = event.target.files[0];
+            if (!archivo) return;
+            
+            let lector = new FileReader();
+            lector.onload = function(e) {
+                let datos = e.target.result;
+                let workbook = XLSX.read(datos, { type: 'binary' });
+                let hoja = workbook.Sheets[workbook.SheetNames[0]];
+                let datosExcel = XLSX.utils.sheet_to_json(hoja, { header: 1 }).flat();
+                
+                // Convertir los datos a un formato adecuado
+                let datosText = datosExcel.join(',');
+                document.getElementById("datos").value = datosText;
+            };
+            lector.readAsBinaryString(archivo);
+        }
+    </script>
+</body>
+</html>

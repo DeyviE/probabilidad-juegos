@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>División de Matrices</title>
+    <link rel="stylesheet" href="styleform.css">
+    <script src="assets/estadistica.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+     
+        .contenedor {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .matrix-container {
+            display: inline-block;
+            text-align: left;
+            margin: 20px;
+        }
+        label {
+            font-size: 24px; /* Aumentado el tamaño de la fuente */
+            font-weight: bold;
+            margin-right: 15px;
+            display: inline-block;
+            width: 150px;
+        }
+        input[type="number"] {
+            padding: 5px;
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            width: 60px;
+            text-align: center;
+        }
+        #resultado {
+            margin-top: 20px;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+            </nav>
+            <nav>
+                <a href="sumamatiz.html">Suma matriz</a>
+                <a href="restamatriz.html">Resta matriz</a>
+                <a href="multiplicacionmatriz.html">Multiplicación matriz</a>
+                <a href="divisionmatriz.html">División matriz</a>
+                <a href="minimoscuadrados.html">Mínimos cuadrados</a>
+                <a href="transpuesta.html">transpuesta matriz</a>
+                <a href="matrizinversa.html">inversa matriz</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1>División de Matrices</h1>
+                <p>Para dividir dos matrices, es necesario invertir la segunda matriz (si es posible) y luego multiplicar la primera matriz por la inversa de la segunda.</p>
+                <p><strong>C = A * (B^(-1))</strong></p>
+                <label for="filasA">Filas de A:</label>
+                <input type="number" id="filasA" min="1" value="2">
+                <label for="columnasA">Columnas de A:</label>
+                <input type="number" id="columnasA" min="1" value="2">
+                <label for="filasB">Filas de B:</label>
+                <input type="number" id="filasB" min="1" value="2">
+                <label for="columnasB">Columnas de B:</label>
+                <input type="number" id="columnasB" min="1" value="2">
+                <button onclick="generarCampos()">Generar Matrices</button>
+                
+                <div id="matrices"></div>
+                <button onclick="dividirMatrices()">Dividir</button>
+                <div id="resultado"></div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        function generarCampos() {
+            let filasA = document.getElementById("filasA").value;
+            let columnasA = document.getElementById("columnasA").value;
+            let filasB = document.getElementById("filasB").value;
+            let columnasB = document.getElementById("columnasB").value;
+            
+            if (columnasA != filasB) {
+                alert("El número de columnas de la matriz A debe ser igual al número de filas de la matriz B.");
+                return;
+            }
+            
+            let contenedor = document.getElementById("matrices");
+            contenedor.innerHTML = "";
+            
+            ['A', 'B'].forEach((matriz, index) => {
+                let filas = (matriz === 'A') ? filasA : filasB;
+                let columnas = (matriz === 'A') ? columnasA : columnasB;
+                
+                let div = document.createElement("div");
+                div.classList.add("matrix-container");
+                div.innerHTML = `<h3>Matriz ${matriz}</h3>`;
+                for (let i = 0; i < filas; i++) {
+                    for (let j = 0; j < columnas; j++) {
+                        div.innerHTML += `<input type='number' id='${matriz}_${i}_${j}' value='0' size='3'>`;
+                    }
+                    div.innerHTML += "<br>";
+                }
+                contenedor.appendChild(div);
+            });
+        }
+
+        // Lee una matriz de los campos  prefijo_i_j
+        function leerMatriz(prefijo, filas, columnas) {
+            return Array.from({ length: filas }, (_, i) => Array.from({ length: columnas }, (_, j) =>
+                Number(document.getElementById(`${prefijo}_${i}_${j}`).value)));
+        }
+        function pintarMatriz(titulo, M) {
+            let html = `<h3>${titulo}</h3>`;
+            M.forEach(fila => {
+                fila.forEach(v => { html += `<input type='number' value='${Number.isInteger(v) ? v : Number(v.toFixed(6))}' size='3' disabled>`; });
+                html += "<br>";
+            });
+            document.getElementById("resultado").innerHTML = html;
+        }
+        function dividirMatrices() {
+            let filasA = Number(document.getElementById("filasA").value);
+            let columnasA = Number(document.getElementById("columnasA").value);
+            let filasB = Number(document.getElementById("filasB").value);
+            let columnasB = Number(document.getElementById("columnasB").value);
+            try {
+                if (filasB !== columnasB) throw new Error("B debe ser cuadrada para poder invertirla (A / B = A · B⁻¹).");
+                const A = leerMatriz('A', filasA, columnasA), B = leerMatriz('B', filasB, columnasB);
+                pintarMatriz("Resultado: A · B⁻¹", Estadistica.divisionMatrices(A, B));   // librería propia
+            } catch (e) { alert(e.message); }
+        }
+    </script>
+</body>
+</html>

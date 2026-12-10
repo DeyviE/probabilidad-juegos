@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿La casa siempre gana?</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+    <style>
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        td.malo { color: #c2410c; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>¿La casa siempre gana?</h1>
+        <p class="ps-lead">El <b>valor esperado</b> de una apuesta de 1 es E = p · pago − (1 − p). Si E es negativo, cada
+            apuesta pierde en promedio |E|. Aquí se compara E en varios juegos y se simula a muchos jugadores para ver qué
+            pasa con su dinero.</p>
+
+        <section class="ps-card">
+            <h2>Valor esperado por juego</h2>
+            <div class="ps-table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Juego y apuesta</th><th class="num">P(ganar)</th><th class="num">Pago</th><th class="num">Valor esperado por 1 apostado</th><th class="num">Pérdida esperada cada 100 apostados</th></tr>
+                    </thead>
+                    <tbody id="tabla"></tbody>
+                </table>
+            </div>
+            <div class="ps-chart"><canvas id="graficaEV"></canvas></div>
+            <p class="ps-note"><b>Cómo se calculan:</b> ruleta = casillas ganadoras / casillas totales. Craps (línea de pase) =
+                244/495, sumando ganar al primer tiro (7 u 11) y ganar después de marcar punto. Lotería 6 de 56 =
+                1 / C(56, 6) = 1 / 32,468,436, con un premio hipotético de 10 millones de veces lo apostado.</p>
+        </section>
+
+        <section class="ps-card">
+            <h2>Simulación con muchos jugadores</h2>
+            <p>Cada jugador empieza con 100 y apuesta 1 por ronda en el mismo juego. Si se queda sin dinero, deja de jugar.</p>
+            <div class="ps-controls">
+                <div class="ps-field">
+                    <label for="jugadores">Jugadores por juego</label>
+                    <input type="number" id="jugadores" value="500" min="10" max="5000">
+                </div>
+                <div class="ps-field">
+                    <label for="rondas">Rondas</label>
+                    <select id="rondas">
+                        <option value="100">100</option>
+                        <option value="500" selected>500</option>
+                        <option value="1000">1,000</option>
+                        <option value="5000">5,000</option>
+                    </select>
+                </div>
+                <button type="button" id="simular">Simular</button>
+            </div>
+            <div class="ps-table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Juego</th><th class="num">Saldo final promedio</th><th class="num">Saldo esperado (teoría)</th><th class="num">Terminaron ganando</th><th class="num">Se quedaron sin dinero</th></tr>
+                    </thead>
+                    <tbody id="tablaSim"><tr><td colspan="5">Pulsa <b>Simular</b>.</td></tr></tbody>
+                </table>
+            </div>
+            <div class="ps-chart"><canvas id="graficaSaldo"></canvas></div>
+        </section>
+    </main>
+
+    <script>
+        const $ = id => document.getElementById(id);
+
+
+        const JUEGOS = [
+            { nombre: 'Ruleta europea – rojo', p: 18 / 37, pago: 1, pagoTexto: '1 a 1', color: '#f59e0b' },
+            { nombre: 'Ruleta americana – rojo', p: 18 / 38, pago: 1, pagoTexto: '1 a 1', color: '#dc2626' },
+            { nombre: 'Craps – línea de pase', p: 244 / 495, pago: 1, pagoTexto: '1 a 1', color: '#16a34a' },
+            { nombre: 'Dados – que salga 7', p: 6 / 36, pago: 4, pagoTexto: '4 a 1', color: '#3b5bdb' },
+            { nombre: 'Lotería 6 de 56', p: 1 / Estadistica.combinaciones(56, 6), pago: 1e7 - 1, pagoTexto: '10,000,000 por boleto', color: '#7c3aed' }
+        ];
+        JUEGOS.forEach(j => j.ev = Estadistica.valorEsperado(j.p, j.pago));   // librería propia
+
+        function formatoP(p) {
+            return p < 0.001 ? '1 en ' + Math.round(1 / p).toLocaleString('es-MX') : (p * 100).toFixed(2) + ' %';
+        }
+
+        $('tabla').innerHTML = JUEGOS.map(j => `<tr>
+            <td>${j.nombre}</td>
+            <td class="num">${formatoP(j.p)}</td>
+            <td class="num">${j.pagoTexto}</td>
+            <td class="num malo">${j.ev.toFixed(4)}</td>
+            <td class="num malo">${(-j.ev * 100).toFixed(2)}</td>
+        </tr>`).join('');
+
+        new Chart($('graficaEV'), {
+            type: 'bar',
+            data: {
+                labels: JUEGOS.map(j => j.nombre),
+                datasets: [{ label: 'Pérdida esperada cada 100 apostados', data: JUEGOS.map(j => -j.ev * 100), backgroundColor: JUEGOS.map(j => j.color), borderRadius: 4 }]
+            },
+            options: {
+                indexAxis: 'y',
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, title: { display: true, text: 'Pérdida esperada cada 100 apostados' } } }
+            }
+        });
+
+        const graficaSaldo = new Chart($('graficaSaldo'), {
+            type: 'line',
+            data: { labels: [], datasets: [] },
+            options: {
+                maintainAspectRatio: false,
+                animation: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    x: { title: { display: true, text: 'Ronda' }, ticks: { maxTicksLimit: 10 } },
+                    y: { title: { display: true, text: 'Saldo promedio' }, beginAtZero: true }
+                }
+            }
+        });
+
+        function simular() {
+            const jugadores = Math.min(5000, Math.max(10, parseInt($('jugadores').value) || 500));
+            const rondas = Number($('rondas').value);
+            const SALDO = 100;
+            const paso = Math.max(1, Math.floor(rondas / 100)); // puntos que se dibujan
+            const etiquetas = [];
+            for (let r = 0; r <= rondas; r += paso) etiquetas.push(r);
+
+            const filas = [];
+            graficaSaldo.data.labels = etiquetas;
+            graficaSaldo.data.datasets = JUEGOS.map(j => {
+                const saldos = new Float64Array(jugadores).fill(SALDO);
+                const promedios = [SALDO];
+                for (let r = 1; r <= rondas; r++) {
+                    for (let i = 0; i < jugadores; i++) {
+                        if (saldos[i] < 1) continue; // sin dinero: ya no apuesta
+                        saldos[i] += Estadistica.muestraBernoulli(j.p) ? j.pago : -1;
+                    }
+                    if (r % paso === 0) promedios.push(Estadistica.media(Array.from(saldos)));
+                }
+                const promedio = Estadistica.media(Array.from(saldos));
+                const ganando = saldos.filter(s => s > SALDO).length / jugadores;
+                const quebrados = saldos.filter(s => s < 1).length / jugadores;
+                filas.push(`<tr>
+                    <td>${j.nombre}</td>
+                    <td class="num">${promedio.toLocaleString('es-MX', { maximumFractionDigits: 2 })}</td>
+                    <td class="num">${Math.max(0, SALDO + rondas * j.ev).toFixed(2)}*</td>
+                    <td class="num">${(ganando * 100).toFixed(1)} %</td>
+                    <td class="num">${(quebrados * 100).toFixed(1)} %</td>
+                </tr>`);
+                return { label: j.nombre, data: promedios, borderColor: j.color, backgroundColor: j.color, pointRadius: 0, borderWidth: 2 };
+            });
+            $('tablaSim').innerHTML = filas.join('') +
+                `<tr><td colspan="5" style="font-size:.85rem;color:var(--ps-muted)">* 100 + rondas × E, sin tomar en cuenta que un jugador sin dinero deja de apostar.
+                En la lotería el promedio puede quedar muy por encima si algún jugador gana el premio, aunque casi todos pierden.</td></tr>`;
+            graficaSaldo.update();
+        }
+
+        $('simular').addEventListener('click', simular);
+        simular();
+    </script>
+</body>
+</html>

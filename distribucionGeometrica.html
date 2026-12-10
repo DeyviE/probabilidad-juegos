@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribución Geométrica</title>
+    <style>
+        /* Estilos del menú de navegación */
+        .nav-container {
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .nav-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .nav-item {
+            position: relative;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-link:hover {
+            background-color: #45a049;
+        }
+        
+        .nav-link.active {
+            background-color: #3d8b40;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 2px;
+        }
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .results-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .chart-wrapper, .table-wrapper {
+            flex: 1;
+        }
+        .chart {
+            width: 100%;
+            height: 300px;
+        }
+        .experiment {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .outcome {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            text-align: center;
+            line-height: 40px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .probability-table {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .sum-row {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+        .range-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .range-control input {
+            width: 60px;
+        }
+        .color-legend {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        .equation {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: "Courier New", monospace;
+            border-left: 4px solid #4CAF50;
+        }
+        .distribution-section {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .distribution-charts {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .distribution-chart {
+            flex: 1;
+            height: 250px;
+        }
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .stat-box {
+            flex: 1;
+            background-color: #e9f7ef;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        .mean-section {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        .success-failure {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        .trial {
+            margin: 0 5px;
+            font-weight: bold;
+        }
+        .success {
+            color: #4CAF50;
+        }
+        .failure {
+            color: #F44336;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <div class="container">
+<ul class="nav-menu">
+    <!-- SECCIÓN VARIABLES CONTINUAS -->
+    <li class="nav-section">Variables Aleatorias Continuas</li>
+    <li class="nav-item"><a href="distribuionuniforme.html" class="nav-link">Uniforme</a></li>
+    <li class="nav-item"><a href="distribucionGaussiana.html" class="nav-link">Gaussiana</a></li>
+    <li class="nav-item"><a href="distribucionexponencial.html" class="nav-link">Exponencial</a></li>
+
+    <!-- Separador visual (opcional) -->
+    <li class="nav-divider"><hr></li>
+
+    <!-- SECCIÓN VARIABLES DISCRETAS -->
+    <li class="nav-section">Variables Aleatorias Discretas</li>
+    <li class="nav-item"><a href="distrubucionBernoulii.html" class="nav-link">Bernoulli</a></li>
+    <li class="nav-item"><a href="distribucionBinomial.html" class="nav-link">Binomial</a></li>
+    <li class="nav-item"><a href="distribucionBinomialNegativa.html" class="nav-link active">Binomial Negativa</a></li>
+    <li class="nav-item"><a href="distribucionPoisson.html" class="nav-link">Poisson</a></li>
+    <li class="nav-item"><a href="distribucionGeometrica.html" class="nav-link">Geometrica</a></li>
+    <li class="nav-item"><a href="distribucionHipergeometrica.html" class="nav-link">HiperGeometrica</a></li>
+
+    <!-- Separador visual (opcional) -->
+    <li class="nav-divider"><hr></li>
+
+    <!-- OTRAS SECCIONES -->
+    <li class="nav-section">Otros</li>
+    <li class="nav-item"><a href="urna.html" class="nav-link">Juego pelotas</a></li>
+    <li class="nav-item"><a href="distribucionGama.html" class="nav-link">Gama</a></li>
+</ul>
+        
+        <h1>Distribución Geométrica</h1>
+       
+        <div class="experiment">
+            <h2>Simulación de Distribución Geométrica</h2>
+            <div class="range-control">
+                <label for="probSuccess">Probabilidad de éxito (p):</label>
+                <input type="number" id="probSuccess" min="0.01" max="0.99" step="0.01" value="0.5">
+            </div>
+            <p>La distribución geométrica modela el número de intentos necesarios para obtener el primer éxito en una serie de ensayos de Bernoulli independientes.</p>
+            
+            <div id="trialSequence" class="success-failure">
+                <!-- Aquí se mostrará la secuencia de intentos -->
+            </div>
+            
+            <div class="color-legend" id="colorLegend">
+                <!-- Las leyendas de color se generarán dinámicamente -->
+            </div>
+        </div>
+        
+        <div class="mean-section">
+            <h3>Media de la Distribución de Probabilidad</h3>
+            
+            <div class="equation">
+                <p><strong>Fórmula de la media:</strong></p>
+                <p>μ = E[X] = 1 / p</p>
+                <p>Donde:</p>
+                <ul>
+                    <li>p = probabilidad de éxito en cada ensayo</li>
+                </ul>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <p><strong>Media teórica:</strong></p>
+                    <p id="theoreticalMean">2.0</p>
+                </div>
+                
+                <div class="stat-box">
+                    <p><strong>Media de la simulación:</strong></p>
+                    <p id="meanValue">0</p>
+                </div>
+                
+                <div class="stat-box">
+                    <p><strong>Diferencia:</strong></p>
+                    <p id="meanDifference">0</p>
+                </div>
+            </div>
+            
+            <div class="distribution-chart">
+                <canvas id="meanChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="simulate1">Simular 1 vez</button>
+            <button id="simulate10">Simular 10 veces</button>
+            <button id="simulate100">Simular 100 veces</button>
+            <button id="simulate1000">Simular 1000 veces</button>
+            <button id="reset">Reiniciar</button>
+            <div>
+                <label for="speed">Velocidad:</label>
+                <input type="range" id="speed" min="1" max="10" value="5">
+            </div>
+        </div>
+
+        <div class="distribution-section">
+            <h3>Propiedades de la Distribución Geométrica</h3>
+            
+            <div class="equation">
+                <p><strong>Función de masa de probabilidad (PMF):</strong></p>
+                <p>P(X = k) = (1 - p)<sup>k-1</sup> * p</p>
+                <p>Donde k = 1, 2, 3, ...</p>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <p><strong>Media (Valor esperado):</strong></p>
+                    <p>E[X] = 1/p</p>
+                    <p>Media teórica: <span id="theoreticalMean2">2.0</span></p>
+                    <p>Media de la simulación: <span id="meanValue2">0</span></p>
+                </div>
+                
+                <div class="stat-box">
+                    <p><strong>Varianza:</strong></p>
+                    <p>Var(X) = (1 - p)/p²</p>
+                    <p>Varianza teórica: <span id="theoreticalVariance">2.0</span></p>
+                    <p>Varianza de la simulación: <span id="varianceValue">0</span></p>
+                </div>
+            </div>
+            
+            <div class="distribution-charts">
+                <div class="distribution-chart">
+                    <canvas id="pmfChart"></canvas>
+                </div>
+                <div class="distribution-chart">
+                    <canvas id="cdfChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <h3>Resultados</h3>
+            <p>Total de simulaciones: <span id="total">0</span></p>
+            <p>Probabilidad de éxito: <span id="currentProb">0.5</span></p>
+            
+            <div class="results-container">
+                <div class="chart-wrapper">
+                    <div class="chart">
+                        <canvas id="frequencyChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="table-wrapper">
+                    <div class="probability-table">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Intentos (k)</th>
+                                    <th>Frecuencia</th>
+                                    <th>Probabilidad</th>
+                                    <th>Probabilidad teórica</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Las filas de la tabla se generarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <h3>Cuadrícula de Resultados</h3>
+            <p>Cada celda representa una simulación con su valor correspondiente</p>
+            <div class="grid-container" id="grid"></div>
+        </div>
+    </div>
+
+    <script src="assets/estadistica.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Configuración inicial
+        let probSuccess = 0.5;
+        let results = {};
+        let totalSimulations = 0;
+        let gridCells = [];
+        let animationId = null;
+        let simulationSpeed = 5;
+        let colorPalette = [
+            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', 
+            '#FF9F40', '#8AC24A', '#607D8B', '#E91E63', '#9C27B0',
+            '#3F51B5', '#2196F3', '#00BCD4', '#009688', '#4CAF50',
+            '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800'
+        ];
+        let valueColors = {};
+        let meanHistory = [];
+        let maxKToShow = 10; // Máximo número de k a mostrar inicialmente
+
+        // Elementos del DOM
+        const gridContainer = document.getElementById('grid');
+        const totalElement = document.getElementById('total');
+        const probSuccessElement = document.getElementById('probSuccess');
+        const currentProbElement = document.getElementById('currentProb');
+        const speedControl = document.getElementById('speed');
+        const colorLegend = document.getElementById('colorLegend');
+        const resultsTableBody = document.querySelector('#resultsTable tbody');
+        const frequencyCtx = document.getElementById('frequencyChart').getContext('2d');
+        const theoreticalMeanElement = document.getElementById('theoreticalMean');
+        const theoreticalMeanElement2 = document.getElementById('theoreticalMean2');
+        const theoreticalVarianceElement = document.getElementById('theoreticalVariance');
+        const meanValueElement = document.getElementById('meanValue');
+        const meanValueElement2 = document.getElementById('meanValue2');
+        const varianceValueElement = document.getElementById('varianceValue');
+        const meanDifferenceElement = document.getElementById('meanDifference');
+        const trialSequenceElement = document.getElementById('trialSequence');
+        
+        let frequencyChart;
+        let pmfChart;
+        let cdfChart;
+        let meanChart;
+
+        // Inicializar la distribución
+        function initializeDistribution() {
+            probSuccess = parseFloat(probSuccessElement.value);
+            
+            // Validar la probabilidad
+            if (probSuccess <= 0 || probSuccess >= 1) {
+                probSuccess = 0.5;
+                probSuccessElement.value = 0.5;
+            }
+            
+            // Actualizar la visualización de la probabilidad
+            currentProbElement.textContent = probSuccess;
+            
+            // Calcular propiedades teóricas
+            const { media: theoreticalMean, varianza: theoreticalVariance } = Estadistica.geometricaMomentos(probSuccess);
+            
+            theoreticalMeanElement.textContent = theoreticalMean.toFixed(4);
+            theoreticalMeanElement2.textContent = theoreticalMean.toFixed(4);
+            theoreticalVarianceElement.textContent = theoreticalVariance.toFixed(4);
+            
+            // Reiniciar resultados
+            results = {};
+            for (let k = 1; k <= maxKToShow; k++) {
+                results[k] = 0;
+            }
+            
+            totalSimulations = 0;
+            gridContainer.innerHTML = '';
+            gridCells = [];
+            meanHistory = [];
+            trialSequenceElement.innerHTML = '';
+            
+            // Asignar colores a cada valor
+            valueColors = {};
+            for (let k = 1; k <= maxKToShow; k++) {
+                valueColors[k] = colorPalette[(k-1) % colorPalette.length];
+            }
+            
+            // Actualizar la leyenda de colores
+            updateColorLegend();
+            
+            // Actualizar la tabla de resultados
+            updateResultsTable();
+            
+            // Inicializar o actualizar los gráficos
+            initializeCharts();
+            
+            // Actualizar la UI
+            updateUI();
+        }
+
+        // Actualizar la leyenda de colores
+        function updateColorLegend() {
+            colorLegend.innerHTML = '';
+            for (let value in valueColors) {
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                
+                const colorBox = document.createElement('div');
+                colorBox.className = 'legend-color';
+                colorBox.style.backgroundColor = valueColors[value];
+                
+                const label = document.createElement('span');
+                label.textContent = value;
+                
+                legendItem.appendChild(colorBox);
+                legendItem.appendChild(label);
+                colorLegend.appendChild(legendItem);
+            }
+        }
+
+        // Inicializar los gráficos
+        function initializeCharts() {
+            const labels = [];
+            const backgroundColors = [];
+            const theoreticalProbs = [];
+            
+            for (let k = 1; k <= maxKToShow; k++) {
+                labels.push(k.toString());
+                backgroundColors.push(valueColors[k]);
+                theoreticalProbs.push(Estadistica.geometricaPMF(k, probSuccess));
+            }
+            
+            // Gráfico de frecuencia
+            if (frequencyChart) {
+                frequencyChart.destroy();
+            }
+            
+            frequencyChart = new Chart(frequencyCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Frecuencia de resultados',
+                        data: new Array(labels.length).fill(0),
+                        backgroundColor: backgroundColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+            
+            // Gráfico PMF
+            if (pmfChart) {
+                pmfChart.destroy();
+            }
+            
+            const pmfCtx = document.getElementById('pmfChart').getContext('2d');
+            pmfChart = new Chart(pmfCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Función de Masa de Probabilidad (PMF)',
+                        data: theoreticalProbs,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            max: 1
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico CDF
+            if (cdfChart) {
+                cdfChart.destroy();
+            }
+            
+            const cdfLabels = [];
+            const cdfData = [];
+            const cdfBackgroundColors = [];
+            
+            // Punto antes del mínimo
+            cdfLabels.push(`x < 1`);
+            cdfData.push(0);
+            cdfBackgroundColors.push('#cccccc');
+            
+            // Puntos intermedios
+            for (let k = 1; k <= maxKToShow; k++) {
+                cdfLabels.push(k.toString());
+                cdfData.push(Estadistica.geometricaFDA(k, probSuccess));
+                cdfBackgroundColors.push(valueColors[k]);
+            }
+            
+            const cdfCtx = document.getElementById('cdfChart').getContext('2d');
+            cdfChart = new Chart(cdfCtx, {
+                type: 'line',
+                data: {
+                    labels: cdfLabels,
+                    datasets: [{
+                        label: 'Función de Distribución Acumulativa (CDF)',
+                        data: cdfData,
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        fill: true,
+                        tension: 0,
+                        pointBackgroundColor: cdfBackgroundColors,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            max: 1
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de media
+            if (meanChart) {
+                meanChart.destroy();
+            }
+            
+            const meanCtx = document.getElementById('meanChart').getContext('2d');
+            meanChart = new Chart(meanCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Media de la simulación',
+                        data: [],
+                        borderColor: '#2196F3',
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        fill: true,
+                        tension: 0.1
+                    }, {
+                        label: 'Media teórica',
+                        data: [],
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0)',
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Valor de la media'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Número de simulaciones'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Actualizar la tabla de resultados
+        function updateResultsTable() {
+            resultsTableBody.innerHTML = '';
+            
+            let totalFreq = 0;
+            let otherFreq = 0;
+            
+            for (let k = 1; k <= maxKToShow; k++) {
+                const row = document.createElement('tr');
+                
+                const valueCell = document.createElement('td');
+                valueCell.textContent = k;
+                
+                const freqCell = document.createElement('td');
+                freqCell.textContent = results[k] || 0;
+                freqCell.id = `freq-${k}`;
+                
+                const probCell = document.createElement('td');
+                probCell.textContent = '0%';
+                probCell.id = `prob-${k}`;
+                
+                const theoreticalCell = document.createElement('td');
+                theoreticalCell.textContent = (Estadistica.geometricaPMF(k, probSuccess) * 100).toFixed(2) + '%';
+                
+                row.appendChild(valueCell);
+                row.appendChild(freqCell);
+                row.appendChild(probCell);
+                row.appendChild(theoreticalCell);
+                
+                resultsTableBody.appendChild(row);
+                totalFreq += results[k] || 0;
+            }
+            
+            // Fila para "otros" (k > maxKToShow)
+            const otherRow = document.createElement('tr');
+            
+            const otherLabelCell = document.createElement('td');
+            otherLabelCell.textContent = `> ${maxKToShow}`;
+            
+            const otherFreqCell = document.createElement('td');
+            otherFreqCell.textContent = '0';
+            otherFreqCell.id = 'freq-other';
+            
+            const otherProbCell = document.createElement('td');
+            otherProbCell.textContent = '0%';
+            otherProbCell.id = 'prob-other';
+            
+            const otherTheoreticalCell = document.createElement('td');
+            otherTheoreticalCell.textContent = ((1 - Estadistica.geometricaFDA(maxKToShow, probSuccess)) * 100).toFixed(2) + '%';
+            
+            otherRow.appendChild(otherLabelCell);
+            otherRow.appendChild(otherFreqCell);
+            otherRow.appendChild(otherProbCell);
+            otherRow.appendChild(otherTheoreticalCell);
+            
+            resultsTableBody.appendChild(otherRow);
+            
+            // Fila de totales
+            const totalRow = document.createElement('tr');
+            totalRow.className = 'sum-row';
+            
+            const totalLabelCell = document.createElement('td');
+            totalLabelCell.textContent = 'Total';
+            
+            const totalFreqCell = document.createElement('td');
+            totalFreqCell.textContent = totalFreq;
+            totalFreqCell.id = 'totalFreq';
+            
+            const totalProbCell = document.createElement('td');
+            totalProbCell.textContent = '100%';
+            
+            const totalTheoreticalCell = document.createElement('td');
+            totalTheoreticalCell.textContent = '100%';
+            
+            totalRow.appendChild(totalLabelCell);
+            totalRow.appendChild(totalFreqCell);
+            totalRow.appendChild(totalProbCell);
+            totalRow.appendChild(totalTheoreticalCell);
+            
+            resultsTableBody.appendChild(totalRow);
+        }
+
+        // Simular un ensayo geométrico
+        function simulate() {
+            let k = 1;
+            let sequenceHTML = '';
+            
+            // Generar la secuencia de intentos hasta el primer éxito
+            while (true) {
+                const isSuccess = Estadistica.muestraBernoulli(probSuccess) === 1;
+                
+                // Mostrar solo los primeros 20 intentos para no saturar la UI
+                if (k <= 20) {
+                    const trialDiv = document.createElement('span');
+                    trialDiv.className = `trial ${isSuccess ? 'success' : 'failure'}`;
+                    trialDiv.textContent = isSuccess ? '✓' : '✗';
+                    trialDiv.title = `Intento ${k}: ${isSuccess ? 'Éxito' : 'Fracaso'}`;
+                    trialSequenceElement.appendChild(trialDiv);
+                }
+                
+                if (isSuccess) {
+                    break;
+                }
+                k++;
+            }
+            
+            // Si la secuencia es muy larga, mostrar un mensaje
+            if (k > 20) {
+                const ellipsis = document.createElement('span');
+                ellipsis.className = 'trial';
+                ellipsis.textContent = `... (${k-20} fracasos más)`;
+                trialSequenceElement.appendChild(ellipsis);
+                
+                const successDiv = document.createElement('span');
+                successDiv.className = 'trial success';
+                successDiv.textContent = '✓';
+                successDiv.title = `Intento ${k}: Éxito`;
+                trialSequenceElement.appendChild(successDiv);
+            }
+            
+            // Registrar el resultado
+            if (k > maxKToShow) {
+                // Si tenemos un k mayor que el máximo que mostramos, lo agrupamos en "otros"
+                if (!results['other']) {
+                    results['other'] = 0;
+                }
+                results['other']++;
+            } else {
+                results[k] = (results[k] || 0) + 1;
+            }
+            
+            totalSimulations++;
+            return k;
+        }
+
+        // Calcular la media de los resultados
+        // "otros" (k > maxKToShow) se representa con maxKToShow + 1/p, como antes
+        function valoresYFrecuencias() {
+            const valores = [], frec = [];
+            for (let k in results) {
+                valores.push(k === 'other' ? maxKToShow + 1 / probSuccess : parseInt(k));
+                frec.push(results[k]);
+            }
+            return { valores, frec };
+        }
+        function calculateMean() {
+            const { valores, frec } = valoresYFrecuencias();
+            return totalSimulations > 0 ? Estadistica.mediaPonderada(valores, frec) : 0;
+        }
+
+        // Calcular la varianza de los resultados
+        function calculateVariance() {
+            const { valores, frec } = valoresYFrecuencias();
+            return totalSimulations > 0 ? Estadistica.varianzaPonderada(valores, frec) : 0;
+        }
+
+        // Actualizar la UI
+        function updateUI(result) {
+            totalElement.textContent = totalSimulations;
+            
+            // Determinar si necesitamos expandir el rango de k mostrado
+            if (result > maxKToShow && result <= 20) {
+                maxKToShow = result;
+                valueColors[result] = colorPalette[(result-1) % colorPalette.length];
+                updateColorLegend();
+            }
+            
+            // Actualizar datos del gráfico de frecuencia
+            const data = [];
+            const labels = [];
+            const backgroundColors = [];
+            
+            for (let k = 1; k <= maxKToShow; k++) {
+                labels.push(k.toString());
+                data.push(results[k] || 0);
+                backgroundColors.push(valueColors[k]);
+            }
+            
+            frequencyChart.data.labels = labels;
+            frequencyChart.data.datasets[0].data = data;
+            frequencyChart.data.datasets[0].backgroundColor = backgroundColors;
+            frequencyChart.update();
+            
+            // Actualizar tabla de resultados
+            let totalFreq = 0;
+            
+            for (let k = 1; k <= maxKToShow; k++) {
+                const freq = results[k] || 0;
+                totalFreq += freq;
+                
+                document.getElementById(`freq-${k}`).textContent = freq;
+                
+                const prob = totalSimulations > 0 ? (freq / totalSimulations * 100).toFixed(2) : 0;
+                document.getElementById(`prob-${k}`).textContent = prob + '%';
+            }
+            
+            // Actualizar fila "otros"
+            const otherFreq = results['other'] || 0;
+            totalFreq += otherFreq;
+            document.getElementById('freq-other').textContent = otherFreq;
+            document.getElementById('prob-other').textContent = totalSimulations > 0 ? (otherFreq / totalSimulations * 100).toFixed(2) + '%' : '0%';
+            
+            document.getElementById('totalFreq').textContent = totalFreq;
+            
+            // Calcular y mostrar media y varianza
+            const mean = calculateMean();
+            const variance = calculateVariance(mean);
+            const theoreticalMean = Estadistica.geometricaMomentos(probSuccess).media;
+            
+            meanValueElement.textContent = mean.toFixed(4);
+            meanValueElement2.textContent = mean.toFixed(4);
+            varianceValueElement.textContent = variance.toFixed(4);
+            
+            // Calcular diferencia con media teórica
+            const difference = Math.abs(mean - theoreticalMean);
+            meanDifferenceElement.textContent = difference.toFixed(4);
+            
+            // Actualizar gráfico de media
+            meanHistory.push(mean);
+            
+            meanChart.data.labels = Array.from({length: meanHistory.length}, (_, i) => i + 1);
+            meanChart.data.datasets[0].data = meanHistory;
+            meanChart.data.datasets[1].data = Array(meanHistory.length).fill(theoreticalMean);
+            meanChart.update();
+            
+            // Actualizar gráficos PMF y CDF
+            updateDistributionCharts();
+            
+            if (result !== undefined) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                
+                // Para valores altos, usar un color especial
+                if (result > maxKToShow) {
+                    cell.style.backgroundColor = '#888888';
+                } else {
+                    cell.style.backgroundColor = valueColors[result];
+                }
+                
+                cell.textContent = result;
+                cell.title = `Intentos hasta primer éxito: ${result}`;
+                gridContainer.appendChild(cell);
+                gridCells.push(cell);
+
+                if (gridCells.length > 1000) {
+                    gridContainer.removeChild(gridCells[0]);
+                    gridCells.shift();
+                }
+            }
+        }
+
+        // Actualizar gráficos de distribución (PMF y CDF)
+        function updateDistributionCharts() {
+            const labels = [];
+            const pmfData = [];
+            const cdfLabels = [];
+            const cdfData = [];
+            const backgroundColors = [];
+            const cdfBackgroundColors = [];
+            
+            // PMF
+            for (let k = 1; k <= maxKToShow; k++) {
+                labels.push(k.toString());
+                pmfData.push(Estadistica.geometricaPMF(k, probSuccess));
+                backgroundColors.push(valueColors[k]);
+            }
+            
+            pmfChart.data.labels = labels;
+            pmfChart.data.datasets[0].data = pmfData;
+            pmfChart.data.datasets[0].backgroundColor = backgroundColors;
+            pmfChart.update();
+            
+            // CDF
+            cdfLabels.push(`x < 1`);
+            cdfData.push(0);
+            cdfBackgroundColors.push('#cccccc');
+            
+            for (let k = 1; k <= maxKToShow; k++) {
+                cdfLabels.push(k.toString());
+                cdfData.push(Estadistica.geometricaFDA(k, probSuccess));
+                cdfBackgroundColors.push(valueColors[k]);
+            }
+            
+            cdfChart.data.labels = cdfLabels;
+            cdfChart.data.datasets[0].data = cdfData;
+            cdfChart.data.datasets[0].pointBackgroundColor = cdfBackgroundColors;
+            cdfChart.update();
+        }
+
+        // Simular múltiples ensayos
+        function simulateMultiple(times, delay = 0) {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                clearTimeout(animationId);
+            }
+
+            let count = 0;
+            let delayTime = (11 - simulationSpeed) * 20;
+
+            function runSimulation() {
+                if (count < times) {
+                    trialSequenceElement.innerHTML = ''; // Limpiar secuencia anterior
+                    const result = simulate();
+                    updateUI(result);
+                    count++;
+
+                    if (delay > 0) {
+                        animationId = setTimeout(runSimulation, delayTime);
+                    } else {
+                        animationId = requestAnimationFrame(runSimulation);
+                    }
+                } else {
+                    animationId = null;
+                }
+            }
+
+            runSimulation();
+        }
+
+        // Event listeners
+        document.getElementById('simulate1').addEventListener('click', () => {
+            trialSequenceElement.innerHTML = ''; // Limpiar secuencia anterior
+            const result = simulate();
+            updateUI(result);
+        });
+
+        document.getElementById('simulate10').addEventListener('click', () => {
+            simulateMultiple(10, 100);
+        });
+
+        document.getElementById('simulate100').addEventListener('click', () => {
+            simulateMultiple(100, 10);
+        });
+
+        document.getElementById('simulate1000').addEventListener('click', () => {
+            simulateMultiple(1000);
+        });
+
+        document.getElementById('reset').addEventListener('click', () => {
+            initializeDistribution();
+        });
+
+        speedControl.addEventListener('input', () => {
+            simulationSpeed = parseInt(speedControl.value);
+        });
+
+        probSuccessElement.addEventListener('change', () => {
+            initializeDistribution();
+        });
+
+        // Inicializar al cargar la página
+        initializeDistribution();
+    </script>
+</body>
+</html>

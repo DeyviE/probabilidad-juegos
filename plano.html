@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajuste de Plano por Mínimos Cuadrados</title>
+    <link rel="stylesheet" href="styleform.css">
+    <script src="assets/estadistica.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2/dist/echarts-gl.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script type="text/javascript" async
+        src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+
+        #resultado,
+        #formula {
+            font-size: 20px;
+        }
+
+        #chart {
+            width: 100%;
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 5px;
+            text-align: center;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Álgebra Lineal</a>
+            </nav>
+            <nav>
+                <a href="minimoscuadrados.html">Mínimos Cuadrados</a>
+                <a href="parabola.html">Ajuste Parábola</a>
+                <a href="plano.html">Plano</a>
+            </nav>
+            <main class="contenedor">
+                <h1>Ajuste de Plano por Mínimos Cuadrados</h1>
+                <p>
+                    El <strong>método de mínimos cuadrados</strong> es una técnica utilizada para ajustar un plano a un conjunto de puntos en un espacio tridimensional. Este método permite encontrar la mejor ecuación de un plano de la forma:
+                </p>
+                \[
+                z = ax + by + c
+                \]
+                <p>
+                    Donde \( a \), \( b \) y \( c \) son los coeficientes que definen el plano.
+                </p>
+
+                <h2>Formulación del Problema</h2>
+                <p>
+                    Dado un conjunto de datos en 3D: \((x_1, y_1, z_1), (x_2, y_2, z_2), \dots, (x_n, y_n, z_n)\), queremos encontrar un plano que minimice la suma de los errores cuadrados entre los valores reales \( z_i \) y los valores predichos por el plano.
+                </p>
+                <p>
+                    Esto se puede expresar en forma matricial como:
+                </p>
+                \[
+                \mathbf{A} \mathbf{p} = \mathbf{b}
+                \]
+                <p>
+                    Donde:
+                </p>
+                \[
+                \mathbf{A} = \begin{bmatrix} 
+                    x_1 & y_1 & 1 \\ 
+                    x_2 & y_2 & 1 \\ 
+                    \vdots & \vdots & \vdots \\ 
+                    x_n & y_n & 1 
+                \end{bmatrix}, 
+                \quad
+                \mathbf{p} = \begin{bmatrix} 
+                    a \\ 
+                    b \\ 
+                    c 
+                \end{bmatrix}, 
+                \quad
+                \mathbf{b} = \begin{bmatrix} 
+                    z_1 \\ 
+                    z_2 \\ 
+                    \vdots \\ 
+                    z_n 
+                \end{bmatrix}
+                \]
+                <p>
+                    Aquí, \( \mathbf{A} \) es una matriz de tamaño \( n \times 3 \) que contiene las coordenadas de entrada, \( \mathbf{p} \) es el vector de parámetros desconocidos \( (a, b, c) \), y \( \mathbf{b} \) es el vector de valores de \( z \).
+                </p>
+
+                <h2>Solución utilizando Mínimos Cuadrados</h2>
+                <p>
+                    Para encontrar los valores óptimos de \( a \), \( b \) y \( c \), utilizamos la ecuación:
+                </p>
+                \[
+                \mathbf{p} = (\mathbf{A}^T \mathbf{A})^{-1} \mathbf{A}^T \mathbf{b}
+                \]
+                <p>
+                    Esta ecuación nos proporciona los coeficientes del plano óptimo que minimiza la suma de los errores cuadrados entre los valores reales \( z_i \) y los valores predichos \( a x_i + b y_i + c \).
+                </p>
+
+                <label for="file-input">Cargar archivo Excel:</label>
+                <input type="file" id="file-input" />
+                <table id="xyzTable">
+                    <thead>
+                        <tr>
+                            <th>X</th>
+                            <th>Y</th>
+                            <th>Z</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <button onclick="addRow()">Agregar Fila</button>
+                <button onclick="calculatePlane()">Calcular Ajuste de Plano</button>
+
+                <div id="resultado"></div>
+                <div id="formula"></div>
+                <div id="chart" style="width: 600px; height: 400px;"></div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Función para cargar los datos de un archivo Excel
+        document.getElementById('file-input').addEventListener('change', function (event) {
+            let file = event.target.files[0];
+            let reader = new FileReader();
+            reader.onload = function (e) {
+                let data = new Uint8Array(e.target.result);
+                let workbook = XLSX.read(data, { type: 'array' });
+                let sheet = workbook.Sheets[workbook.SheetNames[0]];
+                let json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                let tbody = document.querySelector('#xyzTable tbody');
+                tbody.innerHTML = ''; // Limpiar tabla antes de agregar nuevos datos
+                json.forEach(row => {
+                    if (row.length >= 3) {
+                        let tr = document.createElement('tr');
+                        tr.innerHTML = `<td><input type="number" value="${row[0]}"></td>
+                                        <td><input type="number" value="${row[1]}"></td>
+                                        <td><input type="number" value="${row[2]}"></td>`;
+                        tbody.appendChild(tr);
+                    }
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        // Función para agregar una nueva fila a la tabla
+        function addRow() {
+            let table = document.getElementById("xyzTable").getElementsByTagName("tbody")[0];
+            let row = table.insertRow();
+            for (let i = 0; i < 3; i++) {
+                let cell = row.insertCell();
+                let input = document.createElement("input");
+                input.type = "number";
+                cell.appendChild(input);
+            }
+        }
+
+        // Función para calcular el ajuste de plano
+        function calculatePlane() {
+            let table = document.getElementById("xyzTable");
+            let x = [], y = [], z = [];
+
+            // Obtener los valores de las celdas de la tabla
+            for (let i = 1; i < table.rows.length; i++) {
+                let cells = table.rows[i].cells;
+                x.push(parseFloat(cells[0].children[0].value) || 0);
+                y.push(parseFloat(cells[1].children[0].value) || 0);
+                z.push(parseFloat(cells[2].children[0].value) || 0);
+            }
+
+            // Plano z = ax + by + c por mínimos cuadrados (librería propia)
+            let plano;
+            try { plano = Estadistica.ajustePlano(x, y, z); }
+            catch (e) { alert(e.message); return; }
+            let coeffs = [plano.a, plano.b, plano.c];
+
+            document.getElementById('resultado').innerHTML =
+                `Ecuación del plano: z = ${coeffs[0].toFixed(4)}x + ${coeffs[1].toFixed(4)}y + ${coeffs[2].toFixed(4)}`;
+
+            plotPlane(coeffs);
+        }
+
+        // Función para graficar el plano ajustado
+        function plotPlane(coeffs) {
+            var chartDom = document.getElementById('chart');
+            var myChart = echarts.init(chartDom);
+
+            let option = {
+                tooltip: {},
+                backgroundColor: '#fff',
+                visualMap: { show: false, dimension: 2, min: -1, max: 1, inRange: { color: ['#313695', '#d73027'] } },
+                xAxis3D: { type: 'value' },
+                yAxis3D: { type: 'value' },
+                zAxis3D: { type: 'value' },
+                grid3D: { viewControl: {} },
+                series: [{
+                    type: 'surface',
+                    wireframe: {},
+                    equation: {
+                        x: { step: 0.05 },
+                        y: { step: 0.05 },
+                        z: function (x, y) { return coeffs[0] * x + coeffs[1] * y + coeffs[2]; }
+                    }
+                }]
+            };
+
+            myChart.setOption(option);
+        }
+    </script>
+</body>
+
+</html>

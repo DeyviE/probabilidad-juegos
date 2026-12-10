@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadística Descriptiva</title>
+    <link rel="stylesheet" href="styleform.css">
+
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+     
+        #resultado, #formula {
+            font-size: 20px;
+        }
+        .pagina-ayuda {
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .img-fondo {
+            background-size: cover;
+            padding: 20px;
+        }
+       
+        .header {
+            background-color: #333;
+            padding: 10px;
+            text-align: center;
+            color: white;
+        }
+        nav a {
+            color: white;
+            padding: 10px;
+            text-decoration: none;
+        }
+        .contenedor {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .titulo {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        #file-input {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+
+            </nav>
+            <nav>
+                <a href="moda.html">Moda</a>
+                <a href="media.html">Media</a>
+                <a href="mediana.html">Mediana</a>
+                <a href="Varianza.html">Varianza</a>
+                <a href="desviacionestandar.html">Desviación Estándar</a>
+                <a href="cuartiles.html">Cuartiles</a>
+                <a href="sesgo.html">Sesgo</a>
+                <a href="curtosis.html">Curtosis</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1 class="titulo">Estadística Descriptiva</h1>
+                
+                <section>
+                    <h2>¿Qué es la Estadística Descriptiva?</h2>
+                    <p>
+                        La estadística descriptiva es una rama de la estadística que se encarga de organizar, resumir y analizar conjuntos de datos de manera que se puedan interpretar fácilmente. A diferencia de la estadística inferencial, que hace inferencias o predicciones sobre una población basada en una muestra, la estadística descriptiva se limita a describir las características de los datos observados.
+                    </p>
+                    <p>
+                        Las herramientas utilizadas en la estadística descriptiva incluyen medidas de tendencia central, como la media, la mediana y la moda, y medidas de dispersión, como la varianza y la desviación estándar. Estas herramientas ayudan a comprender la distribución y el comportamiento de los datos en cuestión.
+                    </p>
+                    <p>
+                        En la práctica, la estadística descriptiva se utiliza para crear gráficos como histogramas, diagramas de caja, y diagramas de dispersión que visualizan la información de manera clara. También se utilizan tablas y resúmenes numéricos para proporcionar una visión general rápida de los datos.
+                    </p>
+                </section>
+                
+                <section>
+                    <h2>¿Para qué se usa la Estadística Descriptiva?</h2>
+                    <p>
+                        La estadística descriptiva es esencial en muchas áreas, como la investigación científica, el análisis de mercados, la educación y la ingeniería. Permite identificar patrones y tendencias en los datos, facilitando la toma de decisiones informadas. Algunas aplicaciones comunes incluyen:
+                    </p>
+                    <ul>
+                        <li>Evaluar el rendimiento de estudiantes en exámenes o actividades educativas.</li>
+                        <li>Analizar las ventas de productos para comprender las preferencias de los consumidores.</li>
+                        <li>Observar las tendencias del clima y predecir patrones climáticos futuros.</li>
+                        <li>Establecer políticas de salud pública basadas en la distribución de enfermedades en una población.</li>
+                    </ul>
+                </section>
+                
+                <section>
+                    <h2>Ejemplos Gráficos en Estadística Descriptiva</h2>
+                    <p>
+                        A continuación, se muestran algunos ejemplos de cómo la estadística descriptiva puede visualizarse de manera efectiva mediante gráficos:
+                    </p>
+                    <figure>
+                        <img src="https://www.aiteco.com/webgestion/wp-content/uploads/ejemplo-histograma.jpg" alt="Histograma de datos" width="400">
+                        <figcaption>Histograma que muestra la distribución de los datos.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="https://tudashboard.com/wp-content/uploads/2021/07/diagrama-de-caja.jpg" alt="Diagrama de Caja" width="400">
+                        <figcaption>Diagrama de caja que representa la dispersión de los datos.</figcaption>
+                    </figure>
+                </section>
+                
+                <section>
+                    <h2>Conclusión</h2>
+                    <p>
+                        La estadística descriptiva es una herramienta poderosa para comprender los datos de manera efectiva. Permite a los investigadores y analistas extraer información significativa de los datos brutos y presentarla de una manera comprensible y visualmente accesible. Con su ayuda, es posible tomar decisiones informadas basadas en hechos y datos reales.
+                    </p>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

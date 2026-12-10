@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Covarianza</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <script src="assets/paginas.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Covarianza</h1>
+        <p class="ps-lead">La covarianza mide si dos variables cambian juntas. Si es positiva, cuando X está por encima de
+            su media Y también tiende a estarlo; si es negativa, se mueven en sentido contrario. Su valor depende de las
+            unidades, por eso para medir la <i>fuerza</i> de la relación se usa la <a href="correlacion.html">correlación</a>.</p>
+
+        <section class="ps-card">
+            <h2>Fórmulas</h2>
+            <p><b>Poblacional:</b> Cov(X, Y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / n &nbsp;&nbsp; <b>Muestral:</b> s<sub>XY</sub> = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1)</p>
+        </section>
+
+        <section class="ps-card">
+            <h2>Calculadora</h2>
+            <p>Escribe un par <b>x, y</b> por renglón (o pega dos columnas de Excel). Ejemplo: horas jugadas y dinero perdido por 10 jugadores.</p>
+            <textarea id="datos" style="min-height:180px"></textarea>
+            <div class="ps-controls" style="margin-top:.6rem">
+                <button type="button" data-accion="calcular">Calcular</button>
+                <button type="button" data-accion="ejemplo" class="ps-btn-secondary">Datos de ejemplo</button>
+            </div>
+            <div class="ps-kpis" id="kpis"></div>
+            <div class="ps-grid-2">
+                <div id="grafica" class="ps-chart" style="height:360px"></div>
+                <div id="tabla"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const { $, fmt } = Pagina;
+        const EJEMPLO = 'horas,perdida\n1,12\n2,20\n2,28\n3,35\n4,41\n5,55\n5,49\n6,66\n7,70\n8,86';
+
+        function calcular() {
+            try {
+                const t = Estadistica.parsearTabla($('datos').value);
+                if (t.columnas.length !== 2) throw new Error('se necesitan exactamente 2 columnas (x, y)');
+                const [x, y] = t.columnas;
+                const mx = Estadistica.media(x), my = Estadistica.media(y);
+                const cov = Estadistica.covarianza(x, y);
+                const covM = Estadistica.covarianza(x, y, { muestral: true });
+                Pagina.kpis('kpis', [
+                    ['n', x.length],
+                    [`Media de ${t.encabezados[0]}`, fmt(mx)],
+                    [`Media de ${t.encabezados[1]}`, fmt(my)],
+                    ['Covarianza poblacional', fmt(cov), cov >= 0 ? 'is-good' : 'is-bad'],
+                    ['Covarianza muestral', fmt(covM)],
+                    ['Sentido', cov > 0 ? 'Positivo ↗' : cov < 0 ? 'Negativo ↘' : 'Sin relación lineal']
+                ]);
+                // Cuadrantes respecto a las medias: los puntos que suman a la covarianza van en verde.
+                const puntos = x.map((v, i) => {
+                    const p = (v - mx) * (y[i] - my);
+                    return { value: [v, y[i]], itemStyle: { color: p >= 0 ? '#16a34a' : '#dc2626' } };
+                });
+                Pagina.grafica('grafica').setOption({
+                    tooltip: { formatter: p => `(${p.value[0]}, ${p.value[1]})` },
+                    xAxis: { name: t.encabezados[0], nameLocation: 'middle', nameGap: 28, scale: true },
+                    yAxis: { name: t.encabezados[1], scale: true },
+                    series: [{
+                        type: 'scatter', symbolSize: 12, data: puntos,
+                        markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: '#12183a' },
+                            data: [{ xAxis: mx, label: { formatter: 'x̄' } }, { yAxis: my, label: { formatter: 'ȳ' } }] }
+                    }]
+                }, true);
+                $('tabla').innerHTML = Pagina.tabla(['x', 'y', 'x − x̄', 'y − ȳ', '(x − x̄)(y − ȳ)'],
+                    x.map((v, i) => [v, y[i], fmt(v - mx, 2), fmt(y[i] - my, 2), fmt((v - mx) * (y[i] - my), 2)])
+                        .concat([['', '', '', '<b>Σ</b>', `<b>${fmt(cov * x.length, 2)}</b>`]]));
+            } catch (e) {
+                Pagina.mostrarError('kpis', e);
+            }
+        }
+        Pagina.iniciar({ entrada: 'datos', ejemplo: EJEMPLO, calcular });
+    </script>
+    <p class="ps-note" style="width:min(1180px,calc(100% - 2rem));margin:0 auto">En la gráfica, los puntos verdes están en
+        los cuadrantes donde (x − x̄)(y − ȳ) &gt; 0 y aumentan la covarianza; los rojos la disminuyen.</p>
+</body>
+</html>

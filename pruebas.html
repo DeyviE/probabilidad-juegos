@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pruebas de la librería</title>
+    <script src="assets/estadistica.js"></script>
+    <script src="tests/casos.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+    <style>
+        .ok { color: #15803d; font-weight: 700; }
+        .falla { color: #c2410c; font-weight: 700; }
+        td.detalle { font-size: .85rem; color: var(--ps-muted); }
+    </style>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Pruebas de la librería propia</h1>
+        <p class="ps-lead">Todas las páginas calculan con la misma librería,
+            <code>assets/estadistica.js</code>. Aquí se ejecutan sus pruebas automáticas, con valores esperados verificados
+            con NumPy y SciPy: los 14 conceptos y las funciones adicionales (sesgo, curtosis, combinatoria,
+            distribuciones, simulación, juegos, matrices y regresión). Las mismas pruebas se pueden correr en consola con
+            <code>node --test</code>. La versión en C de la librería (<code>dll/</code>) tiene sus propias pruebas.</p>
+
+        <div class="ps-kpis" id="resumen"></div>
+        <div class="ps-controls" style="margin-top:1rem"><button type="button" id="ejecutar">Volver a ejecutar</button></div>
+        <div id="tablas"></div>
+    </main>
+
+    <script>
+        function ejecutar() {
+            const resultados = CASOS_PRUEBA.map(c => {
+                const t0 = performance.now();
+                try {
+                    c.prueba(Estadistica);
+                    return { ...c, ok: true, ms: performance.now() - t0 };
+                } catch (e) {
+                    return { ...c, ok: false, error: e.message, ms: performance.now() - t0 };
+                }
+            });
+            const pasan = resultados.filter(r => r.ok).length;
+            const conceptos = [...new Set(resultados.map(r => r.concepto))];
+            Pagina.kpis('resumen', [
+                ['Conceptos', conceptos.length],
+                ['Pruebas', resultados.length],
+                ['Aprobadas', pasan, 'is-good'],
+                ['Fallidas', resultados.length - pasan, resultados.length - pasan ? 'is-bad' : '']
+            ]);
+            document.getElementById('tablas').innerHTML = conceptos.map((concepto, i) => {
+                const filas = resultados.filter(r => r.concepto === concepto);
+                const todas = filas.every(r => r.ok);
+                return `<section class="ps-card"><h2>${i + 1}. ${concepto} <span class="${todas ? 'ok' : 'falla'}">${todas ? '✔' : '✘'}</span></h2>` +
+                    Pagina.tabla(['Prueba', 'Resultado', 'Detalle'], filas.map(r => [
+                        r.nombre,
+                        r.ok ? '<span class="ok">✔ Aprobada</span>' : '<span class="falla">✘ Falló</span>',
+                        `<span class="detalle">${r.ok ? r.ms.toFixed(2) + ' ms' : r.error}</span>`
+                    ])) + '</section>';
+            }).join('');
+        }
+        document.getElementById('ejecutar').addEventListener('click', ejecutar);
+    </script>
+    <script src="assets/paginas.js"></script>
+    <script>ejecutar();</script>
+</body>
+</html>

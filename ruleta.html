@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+    <style>
+        .bola-wrap { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+        .bola {
+            width: 64px; height: 64px; border-radius: 50%;
+            display: grid; place-items: center;
+            font-size: 1.5rem; font-weight: 800; color: #fff;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 4px 12px rgba(0,0,0,.2);
+        }
+        .bola.rojo { background: #dc2626; }
+        .bola.negro { background: #1f2937; }
+        .bola.verde { background: #16a34a; }
+        .historial { display: flex; flex-wrap: wrap; gap: .3rem; }
+        .historial span {
+            width: 30px; height: 30px; border-radius: 50%;
+            display: grid; place-items: center;
+            font-size: .75rem; font-weight: 700; color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Ruleta: ¿cuánto se gana a la larga?</h1>
+        <p class="ps-lead">Cada giro es independiente y todos los casilleros tienen la misma probabilidad. Los pagos están
+            calculados como si el 0 (y el 00) no existieran: esa diferencia es la <b>ventaja de la casa</b>.</p>
+
+        <section class="ps-card">
+            <h2>Configura la apuesta</h2>
+            <div class="ps-controls">
+                <div class="ps-field">
+                    <label for="tipo">Tipo de ruleta</label>
+                    <select id="tipo">
+                        <option value="37">Europea (0 a 36)</option>
+                        <option value="38">Americana (0, 00 y 1 a 36)</option>
+                    </select>
+                </div>
+                <div class="ps-field">
+                    <label for="apuesta">Apuesta</label>
+                    <select id="apuesta">
+                        <option value="rojo">Rojo (paga 1 a 1)</option>
+                        <option value="par">Par (paga 1 a 1)</option>
+                        <option value="docena">Primera docena 1–12 (paga 2 a 1)</option>
+                        <option value="pleno">Un número: 17 (paga 35 a 1)</option>
+                    </select>
+                </div>
+                <div class="ps-field">
+                    <label for="monto">Monto por giro</label>
+                    <input type="number" id="monto" value="10" min="1">
+                </div>
+                <div class="ps-field">
+                    <label for="saldo">Saldo inicial</label>
+                    <input type="number" id="saldo" value="1000" min="1">
+                </div>
+            </div>
+
+            <div class="ps-kpis" id="teoria"></div>
+        </section>
+
+        <section class="ps-card">
+            <h2>Simulación</h2>
+            <div class="ps-controls">
+                <button type="button" data-giros="1">Girar 1 vez</button>
+                <button type="button" data-giros="10">10 giros</button>
+                <button type="button" data-giros="100">100 giros</button>
+                <button type="button" data-giros="1000">1000 giros</button>
+                <button type="button" id="reiniciar" class="ps-btn-secondary">Reiniciar</button>
+            </div>
+
+            <div class="bola-wrap">
+                <div class="bola verde" id="bola">–</div>
+                <div class="historial" id="historial"></div>
+            </div>
+
+            <div class="ps-kpis" id="observado"></div>
+            <div class="ps-chart"><canvas id="grafica"></canvas></div>
+            <p class="ps-note">La línea punteada es el saldo <b>esperado</b>: saldo inicial + giros × valor esperado por giro.
+                El saldo simulado sube y baja por azar, pero con muchos giros tiende a seguir esa línea hacia abajo
+                (ley de los grandes números).</p>
+        </section>
+    </main>
+
+    <script>
+        const ROJOS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+        const APUESTAS = {
+            rojo:   { gana: n => ROJOS.has(n), casillas: 18, pago: 1 },
+            par:    { gana: n => n >= 1 && n <= 36 && n % 2 === 0, casillas: 18, pago: 1 },
+            docena: { gana: n => n >= 1 && n <= 12, casillas: 12, pago: 2 },
+            pleno:  { gana: n => n === 17, casillas: 1, pago: 35 }
+        };
+
+        const $ = id => document.getElementById(id);
+        let estado;
+
+        function config() {
+            const total = Number($('tipo').value);
+            const a = APUESTAS[$('apuesta').value];
+            const p = a.casillas / total;
+            const monto = Math.max(1, Number($('monto').value) || 1);
+            // Valor esperado de una apuesta de 1: gana `pago` con prob. p, pierde 1 con prob. 1 - p
+            const ev = Estadistica.valorEsperado(p, a.pago);   // librería propia
+            return { total, a, p, monto, ev, saldo0: Math.max(1, Number($('saldo').value) || 1) };
+        }
+
+        function colorDe(n) {
+            if (n <= 0) return 'verde';
+            return ROJOS.has(n) ? 'rojo' : 'negro';
+        }
+
+        function etiqueta(n) { return n === -1 ? '00' : String(n); }
+
+        function girar(total) {
+            // Europea: 0..36. Americana: además el 00, que representamos como -1.
+            const k = Estadistica.muestraUniformeDiscreta(0, total - 1);
+            return k === 37 ? -1 : k;
+        }
+
+        function mostrarTeoria() {
+            const c = config();
+            $('teoria').innerHTML = `
+                <div class="ps-kpi"><span>Probabilidad de ganar</span><b>${c.a.casillas}/${c.total} = ${(c.p * 100).toFixed(2)} %</b></div>
+                <div class="ps-kpi"><span>Pago si gana</span><b>${c.a.pago} a 1</b></div>
+                <div class="ps-kpi is-bad"><span>Valor esperado por giro</span><b>${(c.ev * c.monto).toFixed(2)}</b></div>
+                <div class="ps-kpi is-bad"><span>Ventaja de la casa</span><b>${(-c.ev * 100).toFixed(2)} %</b></div>`;
+        }
+
+        function reiniciar() {
+            const c = config();
+            estado = { giros: 0, ganados: 0, saldo: c.saldo0, historial: [] };
+            grafica.data.labels = [0];
+            grafica.data.datasets[0].data = [c.saldo0];
+            grafica.data.datasets[1].data = [c.saldo0];
+            grafica.update();
+            $('bola').textContent = '–';
+            $('bola').className = 'bola verde';
+            $('historial').innerHTML = '';
+            mostrarTeoria();
+            mostrarObservado();
+        }
+
+        function mostrarObservado() {
+            const c = config();
+            const frec = estado.giros ? estado.ganados / estado.giros : 0;
+            const ganancia = estado.saldo - c.saldo0;
+            $('observado').innerHTML = `
+                <div class="ps-kpi"><span>Giros</span><b>${estado.giros}</b></div>
+                <div class="ps-kpi"><span>Frecuencia de victorias</span><b>${(frec * 100).toFixed(2)} %</b></div>
+                <div class="ps-kpi ${ganancia < 0 ? 'is-bad' : 'is-good'}"><span>Ganancia / pérdida</span><b>${ganancia.toFixed(2)}</b></div>
+                <div class="ps-kpi"><span>Esperado tras ${estado.giros} giros</span><b>${(estado.giros * c.ev * c.monto).toFixed(2)}</b></div>`;
+        }
+
+        function jugar(veces) {
+            const c = config();
+            let ultimo;
+            for (let i = 0; i < veces; i++) {
+                if (estado.saldo < c.monto) break; // sin dinero para otra apuesta
+                ultimo = girar(c.total);
+                estado.giros++;
+                if (c.a.gana(ultimo)) {
+                    estado.ganados++;
+                    estado.saldo += c.a.pago * c.monto;
+                } else {
+                    estado.saldo -= c.monto;
+                }
+                estado.historial.unshift(ultimo);
+                grafica.data.labels.push(estado.giros);
+                grafica.data.datasets[0].data.push(estado.saldo);
+                grafica.data.datasets[1].data.push(c.saldo0 + estado.giros * c.ev * c.monto);
+            }
+            if (ultimo === undefined) {
+                alert('Te quedaste sin saldo para apostar. Pulsa "Reiniciar" para empezar de nuevo.');
+                return;
+            }
+            estado.historial.length = Math.min(estado.historial.length, 20);
+            $('bola').textContent = etiqueta(ultimo);
+            $('bola').className = 'bola ' + colorDe(ultimo);
+            $('historial').innerHTML = estado.historial
+                .map(n => `<span class="bola ${colorDe(n)}" style="width:30px;height:30px;font-size:.75rem">${etiqueta(n)}</span>`).join('');
+            grafica.update();
+            mostrarObservado();
+        }
+
+        const grafica = new Chart($('grafica'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Saldo simulado', data: [], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.12)', fill: true, pointRadius: 0, borderWidth: 2, tension: 0 },
+                    { label: 'Saldo esperado', data: [], borderColor: '#12183a', borderDash: [6, 5], pointRadius: 0, borderWidth: 2 }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                animation: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: { x: { title: { display: true, text: 'Giro' }, ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: 'Saldo' } } }
+            }
+        });
+
+        document.querySelectorAll('[data-giros]').forEach(b => b.addEventListener('click', () => jugar(Number(b.dataset.giros))));
+        $('reiniciar').addEventListener('click', reiniciar);
+        ['tipo', 'apuesta', 'monto', 'saldo'].forEach(id => $(id).addEventListener('change', reiniciar));
+        reiniciar();
+    </script>
+</body>
+</html>

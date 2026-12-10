@@ -1,0 +1,8 @@
+{
+  "name": "proyecto-probabilidad",
+  "private": true,
+  "description": "Calculadoras de probabilidad y estadística aplicadas a juegos de azar",
+  "scripts": {
+    "test": "node --test"
+  }
+}

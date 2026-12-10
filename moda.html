@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moda</title>
+    <link rel="stylesheet" href="styleform.css">
+
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+        
+        #resultado, #formula {
+            font-size: 20px;
+        }
+        .pagina-ayuda {
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .img-fondo {
+            background-size: cover;
+            padding: 20px;
+        }
+        nav a {
+            color: white;
+            padding: 10px;
+            text-decoration: none;
+        }
+        .contenedor {
+            margin: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .titulo {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        #file-input {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+    </style>
+    <script src="assets/estadistica.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+
+            </nav>
+            <nav>
+                <a href="moda.html">Moda</a>
+                <a href="media.html">Media</a>
+                <a href="mediana.html">Mediana</a>
+                <a href="Varianza.html">Varianza</a>
+                <a href="desviacionestandar.html">Desviación Estándar</a>
+                <a href="cuartiles.html">Cuartiles</a>
+                <a href="sesgo.html">Sesgo</a>
+                <a href="curtosis.html">Curtosis</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1 class="titulo">Moda</h1>
+                
+                <section>
+                    <h2>¿Qué es la Moda?</h2>
+                    <p>La moda es la medida de tendencia central que representa el valor o valores más frecuentes en un conjunto de datos.</p>
+                    <ul>
+                        <li><strong>Unimodal:</strong> Una sola moda.</li>
+                        <li><strong>Bimodal:</strong> Dos valores con la misma frecuencia más alta.</li>
+                        <li><strong>Multimodal:</strong> Más de dos valores con la misma frecuencia más alta.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <img src="IMG/Moda.png" alt="Ejemplo de Moda" style="max-width: 40%; height: auto; display: block; margin: 20px auto; border-radius: 8px;">
+                </section>
+
+                <section>
+                    <h2>Fórmula de la Moda</h2>
+                    <p>Para datos agrupados, la moda se calcula con la siguiente fórmula:</p>
+                    \[
+                    Moda = L + \left(\frac{f_1 - f_0}{2f_1 - f_0 - f_2} \right) \times c
+                    \]
+                    <p>donde:</p>
+                    <ul>
+                        <li><strong>L:</strong> Límite inferior de la clase modal.</li>
+                        <li><strong>f₁:</strong> Frecuencia de la clase modal.</li>
+                        <li><strong>f₀:</strong> Frecuencia de la clase anterior a la modal.</li>
+                        <li><strong>f₂:</strong> Frecuencia de la clase posterior a la modal.</li>
+                        <li><strong>c:</strong> Amplitud del intervalo de clase.</li>
+                    </ul>
+                </section>
+
+                
+                
+                <section>
+                    <h2>Calculadora de Moda</h2>
+                    <label for="datos">Ingresa los datos separados por comas:</label>
+                    <textarea id="datos"></textarea>
+                    <button onclick="calcularModa()">Calcular</button>
+                    <div id="resultado"></div>
+                    <div id="formula"></div>
+                </section>
+
+                <section>
+                    <h2>Cargar archivo Excel con los datos</h2>
+                    <input type="file" id="file-input" accept=".xlsx" onchange="leerArchivo(event)">
+                </section>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        function calcularModa() {
+            let inputDatos = document.getElementById("datos").value;
+            let valores = inputDatos.split(',').map(num => parseFloat(num.trim())).filter(n => !isNaN(n));
+
+            if (valores.length === 0) {
+                document.getElementById("resultado").innerHTML = "<p><strong>Error:</strong> Por favor, ingresa datos válidos.</p>";
+                return;
+            }
+
+            const resultadoModa = Estadistica.moda(valores);
+            let maxFrecuencia = resultadoModa.frecuencia;
+            let modas = resultadoModa.modas;
+
+            // Caso en que todos los valores tienen la misma frecuencia
+            let mensajeModa = "";
+            if (resultadoModa.sinModa) {
+                mensajeModa = "<p>No hay una moda clara (todos los valores tienen la misma frecuencia).</p>";
+            } else {
+                mensajeModa = `<p><strong>Moda:</strong> ${modas.join(', ')}</p>`;
+            }
+
+            // Mostrar resultados en pantalla
+            document.getElementById("resultado").innerHTML = `
+                ${mensajeModa}
+                <p><strong>Frecuencia máxima:</strong> ${maxFrecuencia}</p>
+            `;
+
+            // Mostrar la fórmula con MathJax
+            let formulaHTML = `
+            \\[
+            \\text{Moda} = \\underset{x}{\\operatorname{argmax}} \\, f(x)
+            \\]`;
+            
+            document.getElementById("formula").innerHTML = formulaHTML;
+            MathJax.Hub.Queue(["Typeset", MathJax.Hub, "formula"]);
+        }
+
+
+        function leerArchivo(event) {
+            let archivo = event.target.files[0];
+            if (!archivo) return;
+            
+            let lector = new FileReader();
+            lector.onload = function(e) {
+                let datos = e.target.result;
+                let workbook = XLSX.read(datos, { type: 'binary' });
+                let hoja = workbook.Sheets[workbook.SheetNames[0]];
+                let datosExcel = XLSX.utils.sheet_to_json(hoja, { header: 1 }).flat();
+                
+                let datosText = datosExcel.join(',');
+                document.getElementById("datos").value = datosText;
+            };
+            lector.readAsBinaryString(archivo);
+        }
+    </script>
+</body>
+</html>

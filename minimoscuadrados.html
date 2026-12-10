@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajuste por Mínimos Cuadrados</title>
+    <link rel="stylesheet" href="styleform.css">
+    <script src="assets/estadistica.js"></script>
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <style>
+        textarea {
+            font-size: 18px;
+            padding: 10px;
+            width: 100%;
+            height: 100px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+      
+        #resultado, #formula {
+            font-size: 20px;
+        }
+        #chart {
+            width: 100%;
+            height: 400px;
+            margin-top: 20px;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+            </nav>
+            <nav>
+                <a href="minimoscuadrados.html">minimos cuadrados</a>
+                <a href="parabola.html">ajuste parabola</a>
+                <a href="plano.html">plano</a>
+            </nav>
+            <main class="contenedor">
+                <h1>Ajuste por Mínimos Cuadrados</h1>
+                <p>
+                    El <strong>método de mínimos cuadrados</strong> es una técnica matemática utilizada para encontrar la mejor aproximación lineal a un conjunto de datos experimentales. 
+                    El objetivo es minimizar la suma de los cuadrados de las diferencias entre los valores observados y los valores predichos por el modelo lineal.
+                </p>
+                <p>
+                    En términos de matrices, el ajuste por mínimos cuadrados puede resolverse de la siguiente manera:
+                </p>
+                <h2>Formulación del problema</h2>
+                <p>
+                    Supongamos que tenemos un conjunto de datos \( (x_1, y_1), (x_2, y_2), ..., (x_n, y_n) \), y queremos ajustar una recta de la forma:
+                    \[
+                    y = mx + b
+                    \]
+                    donde \( m \) es la pendiente y \( b \) es la intersección con el eje \( y \). Esto puede escribirse en forma de matriz:
+                    \[
+                    \mathbf{A} \mathbf{p} = \mathbf{b}
+                    \]
+                    donde:
+                    \[
+                    \mathbf{A} = \begin{pmatrix} 
+                    x_1 & 1 \\ 
+                    x_2 & 1 \\
+                    \vdots & \vdots \\
+                    x_n & 1
+                    \end{pmatrix}, \quad 
+                    \mathbf{p} = \begin{pmatrix} 
+                    m \\ 
+                    b
+                    \end{pmatrix}, \quad
+                    \mathbf{b} = \begin{pmatrix} 
+                    y_1 \\ 
+                    y_2 \\
+                    \vdots \\
+                    y_n
+                    \end{pmatrix}
+                    \]
+                </p>
+                <h2>Solución utilizando matrices</h2>
+                <p>
+                    Para encontrar los valores de \( m \) y \( b \), debemos resolver el sistema de ecuaciones lineales. La solución más común en el método de mínimos cuadrados es la siguiente:
+                    \[
+                    \mathbf{p} = (\mathbf{A}^T \mathbf{A})^{-1} \mathbf{A}^T \mathbf{b}
+                    \]
+                    Este es el procedimiento estándar para encontrar la solución de los parámetros de la recta ajustada.
+                </p>
+                <p>
+                    Este método utiliza la transpuesta de la matriz \( \mathbf{A} \), multiplicada por la matriz \( \mathbf{A} \) original, seguida de la inversión de esa matriz producto, y finalmente multiplicando por la transpuesta de \( \mathbf{A} \) y el vector \( \mathbf{b} \).
+                </p>
+                <label for="file-input">Cargar archivo Excel:</label>
+                <input type="file" id="file-input" />
+                <table id="data-table" border="1">
+                    <thead>
+                        <tr><th>X</th><th>Y</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <input type="number" id="input-x" placeholder="Ingrese X">
+                <input type="number" id="input-y" placeholder="Ingrese Y">
+                <button onclick="agregarDato()">Agregar Dato</button>
+                <button onclick="calcularRegresion()">Calcular Ajuste</button>
+                <div id="resultado"></div>
+                <div id="formula"></div>
+                <div id="chart"></div>
+            </main>
+        </div>
+    </div>
+    <script>
+        document.getElementById('file-input').addEventListener('change', function(event) {
+            let file = event.target.files[0];
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let data = new Uint8Array(e.target.result);
+                let workbook = XLSX.read(data, { type: 'array' });
+                let sheet = workbook.Sheets[workbook.SheetNames[0]];
+                let json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                let tbody = document.querySelector('#data-table tbody');
+                tbody.innerHTML = '';
+                json.forEach(row => {
+                    if (row.length >= 2) {
+                        let tr = document.createElement('tr');
+                        tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}</td>`;
+                        tbody.appendChild(tr);
+                    }
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        });
+        
+        function agregarDato() {
+            let x = document.getElementById('input-x').value;
+            let y = document.getElementById('input-y').value;
+            if (x !== "" && y !== "") {
+                let tbody = document.querySelector('#data-table tbody');
+                let tr = document.createElement('tr');
+                tr.innerHTML = `<td>${parseFloat(x)}</td><td>${parseFloat(y)}</td>`;
+                tbody.appendChild(tr);
+            }
+        }
+        
+        function calcularRegresion() {
+            let rows = document.querySelectorAll('#data-table tbody tr');
+            let data = [];
+            rows.forEach(row => {
+                let cells = row.querySelectorAll('td');
+                data.push([parseFloat(cells[0].innerText), parseFloat(cells[1].innerText)]); 
+            });
+
+            // Regresión lineal por mínimos cuadrados (librería propia)
+            let reg;
+            try { reg = Estadistica.regresionLineal(data.map(p => p[0]), data.map(p => p[1])); }
+            catch (e) { alert(e.message); return; }
+            let { n, sx: sumX, sy: sumY, sxy: sumXY, sxx: sumX2 } = reg.sumas;
+            let m = reg.pendiente, b = reg.intercepto;
+
+            // Mostrar los resultados
+            let formulaDiv = document.getElementById('formula');
+            formulaDiv.innerHTML = `
+                Ecuación de la recta: y = ${m.toFixed(2)}x + ${b.toFixed(2)}<br>
+                Operaciones:<br>
+                m = (nΣXY - ΣXΣY) / (nΣX² - (ΣX)²) = (${n} * ${sumXY.toFixed(2)} - ${sumX.toFixed(2)} * ${sumY.toFixed(2)}) / (${n} * ${sumX2.toFixed(2)} - ${sumX.toFixed(2)}²) = ${m.toFixed(2)}<br>
+                b = (ΣY - mΣX) / n = (${sumY.toFixed(2)} - ${m.toFixed(2)} * ${sumX.toFixed(2)}) / ${n} = ${b.toFixed(2)}
+            `;
+
+            // Mostrar la gráfica
+            let myChart = echarts.init(document.getElementById('chart'));
+            const xs = data.map(p => p[0]);
+            const xMin = Math.min(...xs), xMax = Math.max(...xs);
+            const recta = [[xMin, m * xMin + b], [xMax, m * xMax + b]];
+            let option = {
+                dataset: [{ source: data }, { source: recta }],
+                title: { text: 'Ajuste por Mínimos Cuadrados', left: 'center' },
+                xAxis: { splitLine: { lineStyle: { type: 'dashed' } } },
+                yAxis: { splitLine: { lineStyle: { type: 'dashed' } } },
+                series: [
+                    { name: 'Datos', type: 'scatter', datasetIndex: 0 },
+                    { name: 'Ajuste', type: 'line', datasetIndex: 1, showSymbol: false }
+                ]
+            };
+            myChart.setOption(option);
+        }
+    </script>
+</body>
+</html>

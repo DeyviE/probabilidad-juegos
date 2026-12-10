@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos XY</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <script src="assets/paginas.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Gráficos XY</h1>
+        <p class="ps-lead">Un gráfico XY coloca cada observación como un punto (x, y) en el plano cartesiano. El de
+            <b>dispersión</b> muestra la relación entre dos variables; el de <b>líneas</b> une los puntos ordenados por x y
+            sirve cuando x es una secuencia (tiempo, rondas). Puedes graficar varias series Y contra la misma X.</p>
+
+        <section class="ps-card">
+            <h2>Graficador</h2>
+            <p>Primera columna: X. Las demás columnas: una serie Y cada una. Ejemplo: saldo esperado (empezando con 100 y apostando 1 por ronda) en tres juegos, cada 50 rondas.</p>
+            <textarea id="datos" style="min-height:220px"></textarea>
+            <div class="ps-controls" style="margin-top:.6rem">
+                <div class="ps-field">
+                    <label for="tipo">Tipo de gráfico</label>
+                    <select id="tipo">
+                        <option value="lineas">Líneas con puntos</option>
+                        <option value="dispersion">Dispersión</option>
+                        <option value="area">Área</option>
+                    </select>
+                </div>
+                <button type="button" data-accion="calcular">Graficar</button>
+                <button type="button" data-accion="ejemplo" class="ps-btn-secondary">Datos de ejemplo</button>
+            </div>
+            <div class="ps-kpis" id="kpis"></div>
+            <div id="grafica" class="ps-chart" style="height:420px"></div>
+        </section>
+    </main>
+
+    <script>
+        const { $, fmt } = Pagina;
+        const EJEMPLO = `ronda,ruleta_europea,ruleta_americana,dados_7
+0,100,100,100
+50,98.6,97.4,91.7
+100,97.3,94.7,83.3
+150,95.9,92.1,75.0
+200,94.6,89.5,66.7
+250,93.2,86.8,58.3
+300,91.9,84.2,50.0
+350,90.5,81.6,41.7
+400,89.2,78.9,33.3
+450,87.8,76.3,25.0
+500,86.5,73.7,16.7`;
+
+        function calcular() {
+            try {
+                const t = Estadistica.parsearTabla($('datos').value);
+                if (t.columnas.length < 2) throw new Error('se necesitan al menos 2 columnas: X y una serie Y');
+                const x = t.columnas[0];
+                const tipo = $('tipo').value;
+                const series = t.columnas.slice(1).map((y, i) => {
+                    const d = Estadistica.datosXY(x, y);
+                    return {
+                        nombre: t.encabezados[i + 1], d,
+                        serie: {
+                            name: t.encabezados[i + 1],
+                            type: tipo === 'dispersion' ? 'scatter' : 'line',
+                            data: d.puntos,
+                            symbolSize: tipo === 'dispersion' ? 10 : 6,
+                            areaStyle: tipo === 'area' ? { opacity: .15 } : undefined,
+                            itemStyle: { color: Pagina.COLORES[i % Pagina.COLORES.length] }
+                        }
+                    };
+                });
+                Pagina.kpis('kpis', [
+                    ['Puntos por serie', x.length],
+                    ['Series', series.length],
+                    [`Rango de ${t.encabezados[0]}`, `${fmt(series[0].d.rangoX[0])} a ${fmt(series[0].d.rangoX[1])}`],
+                    ['Rango de Y', `${fmt(Math.min(...series.map(s => s.d.rangoY[0])))} a ${fmt(Math.max(...series.map(s => s.d.rangoY[1])))}`]
+                ]);
+                Pagina.grafica('grafica').setOption({
+                    tooltip: { trigger: tipo === 'dispersion' ? 'item' : 'axis' },
+                    legend: { top: 0 },
+                    grid: { left: 60, right: 30, top: 40, bottom: 50 },
+                    xAxis: { type: 'value', name: t.encabezados[0], nameLocation: 'middle', nameGap: 30, scale: true },
+                    yAxis: { type: 'value', scale: true },
+                    series: series.map(s => s.serie)
+                }, true);
+            } catch (e) {
+                Pagina.mostrarError('kpis', e);
+            }
+        }
+        $('tipo').addEventListener('change', calcular);
+        Pagina.iniciar({ entrada: 'datos', ejemplo: EJEMPLO, calcular });
+    </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pronóstico de Series de Tiempo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="styleform.css">
+
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .pagina-ayuda {
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        .img-fondo {
+            background-size: cover;
+            padding: 20px;
+        }
+        .header {
+            background-color: #333;
+            padding: 10px;
+            text-align: center;
+            color: white;
+        }
+        nav a {
+            color: white;
+            padding: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .contenedor {
+            margin: 20px auto;
+            padding: 20px;
+            max-width: 900px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .titulo {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 18px;
+            line-height: 1.5;
+            text-align: justify;
+        }
+        ul {
+            font-size: 18px;
+            margin-left: 20px;
+        }
+        .matriz-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        img {
+            width: 80%;
+            max-width: 600px;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Álgebra Lineal</a>
+                <a href="seriestiempo.html">Pronóstico de Series de Tiempo</a>
+            </nav>
+            <nav>
+                <a href="mexicoserie.html">México</a>
+                <a href="texasserie.html">Texas</a>
+                <a href="californiaserie.html">California</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1 class="titulo">Pronóstico de Series de Tiempo</h1>
+                
+                <h2>¿Qué es una serie de tiempo?</h2>
+                <p>Una <strong>serie de tiempo</strong> es un conjunto de observaciones de una variable registradas en intervalos regulares. Se utiliza para analizar patrones, tendencias y relaciones temporales en datos. Algunos ejemplos incluyen:</p>
+                <ul>
+                    <li>Demanda eléctrica</li>
+                    <li>Temperatura</li>
+                    <li>Precios de acciones</li>
+                    <li>Tráfico en redes</li>
+                </ul>
+                
+                <h2>¿Para qué se utiliza?</h2>
+                <p>Las series de tiempo tienen múltiples aplicaciones, tales como:</p>
+                <ul>
+                    <li><strong>Pronósticos:</strong> Predicción de valores futuros (ej. clima, demanda energética).</li>
+                    <li><strong>Detección de patrones:</strong> Identificación de tendencias y estacionalidades.</li>
+                    <li><strong>Análisis de variabilidad:</strong> Medición de fluctuaciones y anomalías.</li>
+                    <li><strong>Modelado de procesos:</strong> Comprensión de la evolución de un sistema a lo largo del tiempo.</li>
+                </ul>
+                
+                <h2>¿Cómo funcionan con matrices?</h2>
+                <p>Las series de tiempo pueden representarse mediante <strong>matrices</strong> para aplicar modelos matemáticos y computacionales. Algunas formas de hacerlo incluyen:</p>
+                <ul>
+                    <li><strong>Matriz de observaciones:</strong> Cada fila representa un instante en el tiempo y cada columna una característica.</li>
+                    <li><strong>Métodos de pronóstico:</strong> Uso de ecuaciones matriciales en modelos como ARIMA y regresión lineal.</li>
+                    <li><strong>Redes neuronales:</strong> Transformaciones matriciales para predicciones más precisas.</li>
+                    <li><strong>Descomposición de series:</strong> Técnicas como SVD para extraer tendencias y componentes principales.</li>
+                </ul>
+                
+                <div class="matriz-container">
+                    <h2>Ejemplo de Matriz de Observaciones</h2>
+                    <img src="IMG/matrizimagen.png" alt="Matriz Series de Tiempo">
+                    <br><br><br>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

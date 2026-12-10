@@ -1,0 +1,397 @@
+html {
+    box-sizing: border-box;
+    font-size: 100%; /* Tamaño de fuente estándar */
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+.img-fondo {
+}
+
+img {
+    width: 100%; /* Ajusta las imágenes al 100% del contenedor */
+    max-width: 400px; /* Máximo tamaño para evitar que se estiren demasiado */
+    height: auto; /* Mantiene la proporción */
+    object-fit: cover; /* Asegura que la imagen cubra el espacio sin distorsionarse */
+}
+
+.velo-negro {
+    background-color:#d6c496 ;
+}
+
+
+.header {
+    display: flex;
+    justify-content: center;
+}
+
+nav {
+    margin: 3rem 0 8rem 0;
+    background-color: #353130;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;  /* Ajusta el espacio entre los elementos */
+    flex-wrap: wrap;  /* Permite que los elementos se ajusten en varias filas si es necesario */
+    gap: 2rem; /* Espacio flexible entre los elementos */
+}
+
+a {
+    text-decoration: none;
+}
+
+nav a {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 800;
+    font-size: 2rem; /* Ajustado el tamaño de la fuente para una lectura más cómoda */
+    color: white;
+    text-transform: uppercase;
+    padding: 1rem;
+    transition: color 0.3s ease;
+}
+
+nav a:hover {
+    color: #353130;
+}
+
+.nustros-productos {
+    font-family: Arial, Helvetica, sans-serif;
+    color: rgb(0, 0, 0);
+    font-size: 3rem;
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.productos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; /* Espacio entre los productos */
+}
+
+.producto {
+    background-color: #353130;
+    margin: 2rem;
+    padding: 2rem;
+}
+
+.producto-blanco {
+    background-color: white;
+    height: 20rem; /* Aumentado */
+    object-fit: contain;
+    padding: 1rem;
+    width: 100%; /* Asegura que las imágenes ocupen todo el ancho */
+}
+
+.producto-precio,
+.producto-nombre {
+    color: white;  
+    font-family: Arial, Helvetica;
+    text-align: center;
+    font-size: 1rem; /* Ajustado para ser más legible */
+}
+
+.producto-precio {
+    font-size: 2rem;
+    font-weight: 500;
+}
+
+.producto-nombre {
+    font-size: 1.2rem; /* Aumentado el tamaño para mayor visibilidad */
+    font-weight: 200;
+    text-align: center;
+}
+
+.footer {
+    background-color: #353130;
+    padding: 3.5rem;
+    font-family: Arial, Helvetica, sans-serif;
+    padding-bottom: 2rem;
+    color: white;
+    font-size: 1.5rem; /* Aumentado el tamaño de la fuente */
+    text-align: center;
+}
+
+.nosotros {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10rem;
+    margin-bottom: 20rem;
+}
+
+.nosotros-texto {
+    color: white;
+    font-size: 2.5rem; /* Aumentado para mejor legibilidad */
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.boton {
+    background: linear-gradient(135deg, #7c7b6c, #f8f2ce); /* Degradado de colores */
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1.2rem; /* Aumentado */
+    font-weight: bold;
+    text-transform: uppercase;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px; /* Bordes redondeados */
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.boton:hover {
+    background: linear-gradient(135deg, #5a7de3, #9456d3); /* Cambio de color en hover */
+    transform: translateY(-2px); /* Efecto de elevación */
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.boton:active {
+    transform: scale(0.95); /* Pequeño efecto de presión al hacer clic */
+}
+
+.bloques {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20rem;
+}
+
+.bloques img {
+    width: 30rem; /* Aumentado */
+    margin-bottom: 2rem;
+    height: auto;
+}
+
+.bloque-titulo {
+    margin: 0;
+}
+
+.bloque {
+    text-align: center;
+    color: white;
+    font-size: 2rem; /* Aumentado */
+    font-family: Arial, Helvetica, sans-serif;
+    margin-bottom: 5rem;
+}
+
+.bloque-titulo {
+    color: rgb(255, 255, 255);
+    font-size: 3rem; /* Aumentado */
+    margin: 3rem;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.enlace-footer:hover {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+/* Estilos del formulario */
+form {
+    width: 300px;
+    padding: 16px;
+    border-radius: 10px;
+    margin: auto;
+    background-color: #ccc;
+}
+
+form label {
+    width: 72px;
+    font-weight: bold;
+    display: inline-block;
+    font-size: medium;
+}
+
+form input[type="text"],
+form input[type="email"] {
+    width: 180px;
+    padding: 3px 10px;
+    border: 1px solid #f6f6f6;
+    border-radius: 3px;
+    background-color: #f6f6f6;
+    margin: 8px 0;
+    display: inline-block;
+}
+
+form input[type="submit"],
+form input[type="reset"] {
+    width: 100%;
+    padding: 8px 16px;
+    margin-top: 32px;
+    border: 1px solid #000;
+    border-radius: 5px;
+    display: block;
+    color: #fff;
+    background-color: #000;
+}
+
+form input[type="submit"]:hover,
+form input[type="reset"]:hover {
+    cursor: pointer;
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    border: 1px solid #f6f6f6;
+    border-radius: 3px;
+    background-color: #f6f6f6;
+    margin: 8px 0;
+    resize: none;
+    display: block;
+}
+
+/* Ajuste de tamaño del logo */
+#logo {
+    height: 350px;
+    width: 350px;
+}
+
+nav:nth-of-type(2) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    background-color: #353130;
+    padding: 10px;
+    gap: 10px; /* Mayor separación entre elementos */
+}
+
+nav:nth-of-type(2) a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px; /* Letra más pequeña */
+    padding: 8px 12px;
+    border-radius: 5px;
+    background-color: #353130;
+    transition: background 0.3s;
+}
+
+nav:nth-of-type(2) a:hover {
+    background-color: #353130;
+}
+
+/* Adaptabilidad para pantallas pequeñas */
+@media (max-width: 768px) {
+    .productos {
+        grid-template-columns: repeat(2, 1fr); /* Dos columnas */
+    }
+}
+
+@media (max-width: 480px) {
+    .productos {
+        grid-template-columns: 1fr; /* Una columna en pantallas más pequeñas */
+    }
+}
+
+/* Aumento del tamaño de los párrafos */
+p {
+    font-size: 1.25rem; /* Tamaño aumentado de los párrafos */
+    line-height: 1.6; /* Mejor separación entre líneas */
+    color: rgb(0, 0, 0); /* Texto blanco para mejor legibilidad */
+}
+/* Fondo blanco para el contenido principal */
+.pagina-ayuda {
+    background-color: #ffffff; /* Fondo gris claro para la página */
+    padding: 20px;
+}
+
+.contenedor {
+    background-color: #f5f5ec; /* Fondo blanco-amarillento */
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Sombra suave */
+    padding: 20px;
+    margin: 20px auto; /* Centrado vertical y horizontal */
+    max-width: 1200px; /* o 120rem (equivalente a 1200px si 1rem = 10px) */
+    width: 90%; /* Para que no toque los bordes en pantallas pequeñas */
+}
+
+/* Estilos para los títulos y secciones */
+.titulo {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #333; /* Color oscuro para el título */
+}
+
+section {
+    margin-bottom: 20px;
+}
+
+/* Estilos para los botones */
+button {
+    padding: 10px 20px;
+    background-color: #7c7052; /* Verde */
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #312c20; /* Verde más oscuro al pasar el mouse */
+}
+
+/* Estilos para el área de texto */
+textarea {
+    font-size: 18px;
+    padding: 10px;
+    width: 100%;
+    height: 100px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+/* Estilos para el input de archivo */
+#file-input {
+    padding: 10px;
+    font-size: 16px;
+    margin-top: 10px;
+}
+.flecha-desplazamiento {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background-color: #4CAF50;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 50px;
+    font-size: 24px;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.flecha-desplazamiento.mostrar {
+    opacity: 1;
+    visibility: visible;
+}
+
+.flecha-desplazamiento:hover {
+    background-color: #45a049;
+    transform: translateY(-3px);
+}
+
+.nav-section {
+    padding: 10px 15px;
+    font-weight: bold;
+    color: #555;
+    background-color: #f5f5f5;
+    margin-top: 10px;
+    border-left: 3px solid #007bff; /* Azul como acento */
+}
+
+.nav-divider hr {
+    margin: 5px 0;
+    border: 0;
+    border-top: 1px dashed #ddd;
+}

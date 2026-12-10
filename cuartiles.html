@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Percentiles: cuartiles y deciles</title>
+    <link rel="stylesheet" href="styleform.css">
+
+    <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.3.3/dist/echarts.min.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body class="pagina-ayuda">
+    <div class="img-fondo">
+        <div class="velo-negro">
+            <header class="header"></header>
+            <nav>
+                <a href="index.html">Inicio</a>
+                <a href="datos.html">Estadística Descriptiva</a>
+                <a href="ruleta.html">Juegos de azar</a>
+                <a href="matrices.html">Matrices</a>
+                <a href="algebralineal.html">Algebra Lineal</a>
+
+            </nav>
+            <nav>
+                <a href="moda.html">Moda</a>
+                <a href="media.html">Media</a>
+                <a href="mediana.html">Mediana</a>
+                <a href="Varianza.html">Varianza</a>
+                <a href="desviacionestandar.html">Desviación Estándar</a>
+                <a href="cuartiles.html">Cuartiles</a>
+                <a href="sesgo.html">Sesgo</a>
+                <a href="curtosis.html">Curtosis</a>
+            </nav>
+            
+            <main class="contenedor">
+                <h1 class="titulo">Percentiles: cuartiles y deciles</h1>
+                
+                <section>
+                    <h2>¿Qué son los Cuartiles?</h2>
+                    <p>Los cuartiles son valores que dividen un conjunto de datos ordenados en <strong>cuatro partes iguales</strong>. Cada cuartil representa un porcentaje específico de los datos:</p>
+                    <ul>
+                        <li><strong>Q1 (Primer Cuartil)</strong>: Representa el 25% de los datos. Es el valor por debajo del cual se encuentra el 25% de las observaciones.</li>
+                        <li><strong>Q2 (Segundo Cuartil)</strong>: Representa el 50% de los datos. También se conoce como la <strong>mediana</strong>.</li>
+                        <li><strong>Q3 (Tercer Cuartil)</strong>: Representa el 75% de los datos. Es el valor por debajo del cual se encuentra el 75% de las observaciones.</li>
+                        <li><strong>Q4 (Cuarto Cuartil)</strong>: Representa el 100% de los datos. Es el valor máximo del conjunto.</li>
+                    </ul>
+                    <p>Los cuartiles son útiles para entender la distribución de los datos, identificar valores atípicos y comparar conjuntos de datos.</p>
+                </section>
+                
+                <section>
+                    <h2>Fórmulas de los Cuartiles</h2>
+                    <p>Los cuartiles se calculan ordenando los datos de menor a mayor y encontrando los valores que dividen el conjunto en cuatro partes iguales. Las fórmulas son:</p>
+                    <p>El percentil \( P_p \) es el valor que deja por debajo al \( p\% \) de los datos. Los <strong>cuartiles</strong>
+                        son \( Q_1 = P_{25},\ Q_2 = P_{50},\ Q_3 = P_{75} \) y los <strong>deciles</strong> son \( D_1 = P_{10}, \dots, D_9 = P_{90} \).</p>
+                    <p id="formula">
+                        \[ \text{posición} = 1 + (n - 1)\frac{p}{100}, \qquad P_p = x_{(\lfloor \text{pos} \rfloor)} + (\text{pos} - \lfloor \text{pos} \rfloor)\left(x_{(\lfloor \text{pos} \rfloor + 1)} - x_{(\lfloor \text{pos} \rfloor)}\right) \]
+                    </p>
+                    <p>Donde \( x_{(i)} \) es el dato \( i \) después de ordenar. Es el mismo método de Excel (PERCENTIL.INC) y de NumPy.</p>
+                    <p>Donde \( n \) es el número total de datos.</p>
+                </section>
+                
+                <section>
+                    <h2>Calculadora de Cuartiles</h2>
+                    <label for="datos">Ingresa los datos separados por comas:</label>
+                    <textarea id="datos" placeholder="Ejemplo: 5,10,15,20,25"></textarea>
+                    <button onclick="calcularCuartiles()">Calcular</button>
+                    <div id="resultado"></div>
+                </section>
+
+                <section>
+                    <h2>Cargar archivo Excel con los datos</h2>
+                    <input type="file" id="file-input" accept=".xlsx" onchange="leerArchivo(event)">
+                </section>
+
+                <section>
+                    <h2>Caja y bigote (izquierda) y deciles (derecha)</h2>
+                    <div id="grafica" style="width: 100%; height: 400px;"></div>
+                </section>
+
+                <section>
+                    <h2>Interpretación de los Cuartiles</h2>
+                    <p>Los cuartiles nos ayudan a entender cómo se distribuyen los datos:</p>
+                    <ul>
+                        <li><strong>Rango Intercuartílico (IQR)</strong>: Es la diferencia entre Q3 y Q1. Representa el 50% central de los datos.</li>
+                        <li><strong>Valores Atípicos</strong>: Los datos que están por debajo de \( Q1 - 1.5 \times \text{IQR} \) o por encima de \( Q3 + 1.5 \times \text{IQR} \) se consideran atípicos.</li>
+                        <li><strong>Comparación de Datos</strong>: Los cuartiles permiten comparar la dispersión y la tendencia central de diferentes conjuntos de datos.</li>
+                    </ul>
+                </section>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        function calcularCuartiles() {
+            let valores;
+            try {
+                valores = Estadistica.parsearNumeros(document.getElementById("datos").value);
+                if (!valores.length) throw new Error('no hay datos');
+            } catch (e) {
+                document.getElementById("resultado").innerHTML = "Por favor, ingresa datos válidos: " + e.message;
+                return;
+            }
+            const f = v => Number(v.toFixed(4));
+            const [Q1, Q2, Q3] = Estadistica.cuartiles(valores);
+            const D = Estadistica.deciles(valores);
+            const caja = Estadistica.cajaBigote(valores);
+            document.getElementById("resultado").innerHTML = `
+                <p><b>Cuartiles:</b> Q1 = ${f(Q1)}, Q2 (mediana) = ${f(Q2)}, Q3 = ${f(Q3)}; rango intercuartílico = ${f(caja.ric)}</p>
+                <p><b>Deciles:</b> ${D.map((d, i) => `D${i + 1} = ${f(d)}`).join(', ')}</p>
+                <p><b>Atípicos (criterio 1.5·RIC):</b> ${caja.atipicos.length ? caja.atipicos.join(', ') : 'ninguno'}</p>
+            `;
+
+            const myChart = echarts.getInstanceByDom(document.getElementById('grafica')) || echarts.init(document.getElementById('grafica'));
+            myChart.setOption({
+                tooltip: { trigger: 'item' },
+                grid: [{ left: 60, right: '55%', bottom: 40 }, { left: '52%', right: 30, bottom: 40 }],
+                xAxis: [
+                    { gridIndex: 0, type: 'category', data: ['Datos'] },
+                    { gridIndex: 1, type: 'category', data: D.map((_, i) => 'D' + (i + 1)) }
+                ],
+                yAxis: [{ gridIndex: 0, type: 'value', scale: true }, { gridIndex: 1, type: 'value', scale: true }],
+                series: [
+                    {   // ECharts: [mín, Q1, mediana, Q3, máx]; los bigotes llegan al último dato no atípico
+                        type: 'boxplot', xAxisIndex: 0, yAxisIndex: 0,
+                        data: [[caja.bigoteInferior, Q1, Q2, Q3, caja.bigoteSuperior]],
+                        itemStyle: { color: 'rgba(245,158,11,.25)', borderColor: '#d97706' }
+                    },
+                    { type: 'scatter', xAxisIndex: 0, yAxisIndex: 0, data: caja.atipicos.map(v => [0, v]), itemStyle: { color: '#dc2626' } },
+                    { type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: D.map(f), itemStyle: { color: '#3b5bdb' }, label: { show: true, position: 'top' } }
+                ]
+            }, true);
+        }
+
+        function leerArchivo(event) {
+            let archivo = event.target.files[0];
+            if (!archivo) return;
+            
+            let lector = new FileReader();
+            lector.onload = function(e) {
+                let datos = e.target.result;
+                let workbook = XLSX.read(datos, { type: 'binary' });
+                let hoja = workbook.Sheets[workbook.SheetNames[0]];
+                let datosExcel = XLSX.utils.sheet_to_json(hoja, { header: 1 }).flat();
+                
+                let datosText = datosExcel.join(',');
+                document.getElementById("datos").value = datosText;
+            };
+            lector.readAsBinaryString(archivo);
+        }
+    </script>
+</body>
+</html>

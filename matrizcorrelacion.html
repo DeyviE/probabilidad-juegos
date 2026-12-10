@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de correlación</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="assets/estadistica.js"></script>
+    <script src="assets/paginas.js"></script>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Matriz de correlación</h1>
+        <p class="ps-lead">Con más de dos variables se calcula la correlación de cada par y se acomodan en una matriz
+            cuadrada. La diagonal siempre vale 1 (cada variable consigo misma) y la matriz es simétrica:
+            r(A, B) = r(B, A). Un mapa de calor ayuda a ver qué variables se mueven juntas.</p>
+
+        <section class="ps-card">
+            <h2>Calculadora</h2>
+            <p>Primer renglón: nombres de las variables. Después, una observación por renglón. Ejemplo: 12 jugadores de un casino.</p>
+            <textarea id="datos" style="min-height:220px"></textarea>
+            <div class="ps-controls" style="margin-top:.6rem">
+                <button type="button" data-accion="calcular">Calcular</button>
+                <button type="button" data-accion="ejemplo" class="ps-btn-secondary">Datos de ejemplo</button>
+            </div>
+            <div class="ps-kpis" id="kpis"></div>
+            <div id="grafica" class="ps-chart" style="height:440px"></div>
+            <div id="tabla"></div>
+        </section>
+    </main>
+
+    <script>
+        const { $, fmt } = Pagina;
+        const EJEMPLO = `horas,apuestas,perdida,edad,victorias
+1,8,10,22,4
+2,15,22,35,6
+3,22,30,41,9
+2,14,18,28,7
+5,40,55,50,15
+4,31,38,33,12
+6,48,70,45,18
+1,6,7,19,3
+3,25,27,60,8
+7,55,80,38,20
+5,36,52,26,14
+8,63,95,55,24`;
+
+        function calcular() {
+            try {
+                const t = Estadistica.parsearTabla($('datos').value);
+                const M = Estadistica.matrizCorrelacion(t.columnas);
+                const nombres = t.encabezados;
+                let mejor = null;
+                M.forEach((f, i) => f.forEach((v, j) => { if (j > i && (!mejor || Math.abs(v) > Math.abs(mejor.v))) mejor = { i, j, v }; }));
+                let peor = null;
+                M.forEach((f, i) => f.forEach((v, j) => { if (j > i && (!peor || Math.abs(v) < Math.abs(peor.v))) peor = { i, j, v }; }));
+                Pagina.kpis('kpis', [
+                    ['Variables', nombres.length],
+                    ['Observaciones', t.columnas[0].length],
+                    ['Par más correlacionado', `${nombres[mejor.i]} – ${nombres[mejor.j]} (${fmt(mejor.v, 3)})`],
+                    ['Par menos correlacionado', `${nombres[peor.i]} – ${nombres[peor.j]} (${fmt(peor.v, 3)})`]
+                ]);
+                const celdas = [];
+                M.forEach((f, i) => f.forEach((v, j) => celdas.push([j, nombres.length - 1 - i, +v.toFixed(3)])));
+                Pagina.grafica('grafica').setOption({
+                    tooltip: { formatter: p => `${nombres[p.value[0]]} – ${nombres[nombres.length - 1 - p.value[1]]}: <b>${p.value[2]}</b>` },
+                    grid: { left: 90, right: 30, top: 10, bottom: 80 },
+                    xAxis: { type: 'category', data: nombres, splitArea: { show: true } },
+                    yAxis: { type: 'category', data: nombres.slice().reverse(), splitArea: { show: true } },
+                    visualMap: { min: -1, max: 1, calculable: true, orient: 'horizontal', left: 'center', bottom: 0,
+                        inRange: { color: ['#dc2626', '#f8fafc', '#3b5bdb'] } },
+                    series: [{ type: 'heatmap', data: celdas, label: { show: true, formatter: p => p.value[2].toFixed(2) } }]
+                }, true);
+                $('tabla').innerHTML = Pagina.tabla([''].concat(nombres), M.map((f, i) => [`<b>${nombres[i]}</b>`].concat(f.map(v => fmt(v, 4)))));
+            } catch (e) {
+                Pagina.mostrarError('kpis', e);
+            }
+        }
+        Pagina.iniciar({ entrada: 'datos', ejemplo: EJEMPLO, calcular });
+    </script>
+</body>
+</html>
