@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte del proyecto</title>
+    <link rel="stylesheet" href="assets/tema.css">
+    <script src="assets/sitio.js" defer></script>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Reporte del proyecto</h1>
+        <p class="ps-lead">Reporte individual del proyecto de Probabilidad y Estadística: los 14 conceptos implementados,
+            sus pruebas, la librería propia, la DLL, los resultados y las conclusiones.</p>
+
+        <div class="ps-reporte__acciones">
+            <a class="ps-boton" href="reporte/Reporte_Proyecto_Probabilidad.docx" download>⬇ Descargar en Word (.docx)</a>
+            <a class="ps-boton" href="reporte/Reporte_Proyecto_Probabilidad.pdf" download>⬇ Descargar en PDF</a>
+            <a class="ps-boton is-sec" href="reporte/Reporte_Proyecto_Probabilidad.pdf" target="_blank" rel="noopener">Abrir en otra pestaña ↗</a>
+        </div>
+
+        <object class="ps-reporte__visor" data="reporte/Reporte_Proyecto_Probabilidad.pdf" type="application/pdf">
+            <p class="ps-note">Tu navegador no puede mostrar el PDF aquí.
+                <a href="reporte/Reporte_Proyecto_Probabilidad.pdf" target="_blank" rel="noopener">Ábrelo en otra pestaña</a>
+                o descárgalo con los botones de arriba.</p>
+        </object>
+
+        <p class="ps-note">El reporte se genera con <code>python reporte/generar_reporte.py</code>, que crea el .docx
+            y lo convierte a PDF con Microsoft Word.</p>
+    </main>
+</body>
+</html>

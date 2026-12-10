@@ -4,6 +4,7 @@
  * en todas las páginas, reemplazando los menús antiguos de cada archivo.
  */
 (function () {
+    const RUTA_SCRIPT = (document.currentScript && document.currentScript.src) || 'assets/sitio.js';
     const SECCIONES = [
         { id: 'inicio', titulo: 'Inicio', href: 'index.html', paginas: [] },
         {
@@ -88,7 +89,8 @@
                 ['urna.html', 'Urna de pelotas'],
                 ['comparar.html', '¿La casa siempre gana?']
             ]
-        }
+        },
+        { id: 'reporte', titulo: 'Reporte', href: 'reporte.html', paginas: [] }
     ];
 
     const archivo = decodeURIComponent(location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -167,6 +169,11 @@
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
+
+        // Enlaces al código fuente de cada concepto (assets/codigo.js)
+        const codigo = document.createElement('script');
+        codigo.src = RUTA_SCRIPT.replace(/sitio\.js(\?.*)?$/, 'codigo.js');
+        document.body.appendChild(codigo);
 
         // Algunos gráficos de ECharts se dibujan antes de que cambie el ancho del contenedor.
         window.dispatchEvent(new Event('resize'));

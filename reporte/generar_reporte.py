@@ -733,7 +733,25 @@ def construir(d, rutas):
     doc.save(SALIDA)
 
 
+def exportar_pdf():
+    """Convierte el .docx a PDF con Microsoft Word (solo Windows con Word instalado).
+    El PDF es el que se muestra en reporte.html; si no hay Word, se conserva el PDF anterior."""
+    pdf = SALIDA.with_suffix(".pdf")
+    script = (
+        "$w = New-Object -ComObject Word.Application; $w.Visible = $false; "
+        f"$d = $w.Documents.Open('{SALIDA}', $false, $true); "
+        f"$d.SaveAs([ref] '{pdf}', [ref] 17); $d.Close([ref] 0); $w.Quit()"
+    )
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", script], check=True, capture_output=True, timeout=180)
+        return pdf if pdf.exists() else None
+    except Exception:
+        return None
+
+
 if __name__ == "__main__":
     datos = cargar_datos()
     construir(datos, figuras(datos))
     print("Reporte generado en", SALIDA)
+    pdf = exportar_pdf()
+    print("PDF generado en", pdf) if pdf else print("No se pudo generar el PDF (se necesita Microsoft Word).")

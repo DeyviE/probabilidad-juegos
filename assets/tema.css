@@ -420,3 +420,48 @@ body.ps .ps-note {
 }
 body.ps .ps-btn-secondary { background: var(--ps-surface-2); color: var(--ps-navy); }
 body.ps .ps-btn-secondary:hover { background: var(--ps-border); box-shadow: none; }
+
+/* ---------- Código fuente de cada concepto (assets/codigo.js) ---------- */
+body.ps .ps-codigo { padding: 0 1.25rem; margin: 2rem 0 0; }
+body.ps .ps-codigo__inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: var(--ps-surface);
+    border: 1px solid var(--ps-border);
+    border-top: 3px solid var(--ps-navy);
+    border-radius: var(--ps-radius);
+    box-shadow: var(--ps-shadow);
+    padding: 1.2rem 1.4rem;
+}
+body.ps .ps-codigo h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+body.ps .ps-codigo p { color: var(--ps-muted); font-size: .92rem; margin: 0 0 .8rem; }
+body.ps .ps-codigo__tabla { overflow-x: auto; }
+body.ps .ps-codigo table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+body.ps .ps-codigo th { text-align: left; font-size: .78rem; color: var(--ps-muted); font-weight: 600; padding: .4rem .6rem; border-bottom: 1px solid var(--ps-border); }
+body.ps .ps-codigo th code { font-weight: 500; }
+body.ps .ps-codigo td { padding: .45rem .6rem; border-bottom: 1px solid var(--ps-surface-2); vertical-align: top; }
+body.ps .ps-codigo td a { margin-right: .5rem; text-decoration: none; }
+body.ps .ps-codigo td a:hover code { text-decoration: underline; }
+body.ps .ps-codigo td code { background: var(--ps-surface-2); color: var(--ps-blue); padding: .1rem .4rem; border-radius: 5px; }
+body.ps .ps-codigo td small { color: var(--ps-muted); }
+body.ps .ps-codigo__nd { color: var(--ps-muted); font-size: .85rem; }
+body.ps .ps-codigo__extra { margin: .9rem 0 0; padding-left: 1.1rem; font-size: .9rem; color: var(--ps-muted); }
+body.ps .ps-codigo__extra li { margin: .2rem 0; }
+body.ps .ps-codigo__extra code { font-size: .8rem; }
+
+/* ---------- Página del reporte ---------- */
+body.ps .ps-reporte__acciones { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1rem 0; }
+body.ps .ps-boton {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .6rem 1.1rem; border-radius: var(--ps-radius-sm);
+    background: var(--ps-accent); color: var(--ps-navy); font-weight: 700; text-decoration: none;
+}
+body.ps .ps-boton:hover { background: var(--ps-accent-strong); color: #fff; }
+body.ps .ps-boton.is-sec { background: var(--ps-surface-2); color: var(--ps-navy); }
+body.ps .ps-boton.is-sec:hover { background: var(--ps-border); }
+body.ps .ps-reporte__visor { width: 100%; height: 80vh; min-height: 520px; border: 1px solid var(--ps-border); border-radius: var(--ps-radius-sm); background: var(--ps-surface-2); }
+/* Las páginas antiguas traen estilos propios para th/td; aquí se neutralizan. */
+body.ps .ps-codigo th, body.ps .ps-codigo td { background: transparent; text-align: left; border-left: 0; border-right: 0; border-top: 0; }
+body.ps .ps-codigo th { color: var(--ps-muted); }
+body.ps .ps-codigo td { color: var(--ps-text); }
+body.ps .ps-codigo tr:hover td, body.ps .ps-codigo tr:nth-child(even) td { background: transparent; }
